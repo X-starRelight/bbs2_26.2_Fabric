@@ -8,12 +8,11 @@ import net.minecraft.client.renderer.SubmitNodeCollection;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
-import net.minecraft.client.renderer.feature.phase.TranslucentFeatureRenderPhase;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.texture.UvMapping;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
-import net.minecraft.client.resources.model.geometry.ItemQuads;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemDisplayContext;
 import org.joml.Matrix4fc;
@@ -55,7 +54,7 @@ public final class BBSNativeBounds
 
         private BoundsCollection(Matrix4fc view, Consumer<Vector3fc> output)
         {
-            super(false, new TranslucentFeatureRenderPhase());
+            super();
 
             this.vertices = new DelegatingVertexConsumer(null)
             {
@@ -72,7 +71,7 @@ public final class BBSNativeBounds
         }
 
         @Override
-        public <S> void submitModel(Model<? super S> model, S state, PoseStack pose, RenderType type, int light, int overlay, int color, UvMapping mapping, int outline)
+        public <S> void submitModel(Model<? super S> model, S state, PoseStack pose, RenderType type, int light, int overlay, int color, TextureAtlasSprite sprite, int outline, ModelFeatureRenderer.CrumblingOverlay crumbling)
         {
             MobRenderContext context = MobRenderContext.current();
 
@@ -111,9 +110,9 @@ public final class BBSNativeBounds
         }
 
         @Override
-        public void submitItem(PoseStack pose, ItemDisplayContext displayContext, int light, int overlay, int outline, int[] tints, ItemQuads quads, ItemStackRenderState.FoilType foil)
+        public void submitItem(PoseStack pose, ItemDisplayContext displayContext, int light, int overlay, int outline, int[] tints, List<BakedQuad> quads, ItemStackRenderState.FoilType foil)
         {
-            this.quads(pose, quads.all());
+            this.quads(pose, quads);
         }
 
         @Override

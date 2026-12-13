@@ -80,7 +80,7 @@ public class IrisUtils
 
     public static RenderPass wrapWorldPass(RenderPass pass, Supplier<RenderPass> reopen)
     {
-        return new IrisWorldRenderPass(pass, reopen);
+        return pass;
     }
 
     public static boolean shouldOverrideShaders()

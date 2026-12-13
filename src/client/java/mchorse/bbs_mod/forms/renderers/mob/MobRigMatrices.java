@@ -7,9 +7,10 @@ import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
-import net.minecraft.client.renderer.texture.UvMapping;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.world.entity.Entity;
@@ -95,7 +96,7 @@ public class MobRigMatrices
                 private boolean captured;
 
                 @Override
-                public <S> void submitModel(Model<? super S> submittedModel, S renderState, PoseStack matrices, RenderType renderType, int light, int overlay, int color, UvMapping mapping, int outline)
+                public <S> void submitModel(Model<? super S> submittedModel, S renderState, PoseStack matrices, RenderType renderType, int light, int overlay, int color, TextureAtlasSprite sprite, int outline, ModelFeatureRenderer.CrumblingOverlay crumbling)
                 {
                     if (submittedModel == model && !this.captured)
                     {

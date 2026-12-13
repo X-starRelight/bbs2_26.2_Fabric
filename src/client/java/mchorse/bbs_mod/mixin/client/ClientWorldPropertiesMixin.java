@@ -11,23 +11,18 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(ClientClockManager.ClientClockInstance.class)
+@Mixin(ClientClockManager.class)
 public class ClientWorldPropertiesMixin
 {
-    @Inject(method = "totalTicks", at = @At("HEAD"), cancellable = true)
-    private void bbs$timeOfDay(CallbackInfoReturnable<Long> info)
+    @Inject(method = "getTotalTicks", at = @At("RETURN"), cancellable = true)
+    private void bbs$timeOfDay(Holder<WorldClock> clock, CallbackInfoReturnable<Long> info)
     {
         Long time = BBSRendering.getTimeOfDay();
         ClientLevel level = Minecraft.getInstance().level;
 
-        if (time != null && level != null)
+        if (time != null && level != null && level.dimensionType().defaultClock().map(clock::equals).orElse(false))
         {
-            Holder<WorldClock> clock = level.dimensionType().defaultClock().orElse(null);
-
-            if (clock != null && level.clockManager().getInstance(clock) == (Object) this)
-            {
-                info.setReturnValue(time);
-            }
+            info.setReturnValue(time);
         }
     }
 }

@@ -1,21 +1,16 @@
 package mchorse.bbs_mod.client;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.textures.GpuTextureView;
+import com.mojang.blaze3d.vertex.PoseStack;
 import mchorse.bbs_mod.forms.FormUtilsClient;
 import mchorse.bbs_mod.forms.renderers.FormRenderer;
 import mchorse.bbs_mod.graphics.BBSRenderCommand;
 import mchorse.bbs_mod.graphics.BBSRenderContext;
-import mchorse.bbs_mod.graphics.BBSResumableRenderPass;
 import mchorse.bbs_mod.graphics.BBSScene;
 import mchorse.bbs_mod.morphing.Morph;
-import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.client.renderer.entity.state.AvatarRenderState;
-import net.minecraft.client.renderer.state.level.PlayerRenderState;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 import org.joml.Matrix4f;
@@ -26,32 +21,44 @@ import java.util.List;
 
 public final class BBSFirstPersonRendering
 {
-    private static final RenderStateDataKey<BBSScene> RIGHT_ARM = RenderStateDataKey.create(() -> "BBS right arm");
-    private static final RenderStateDataKey<BBSScene> LEFT_ARM = RenderStateDataKey.create(() -> "BBS left arm");
     private static final List<BBSRenderCommand> COMMANDS = new ArrayList<>();
     private static final Matrix4f PROJECTION = new Matrix4f();
 
+    private static BBSScene rightArm;
+    private static BBSScene leftArm;
     private static boolean active;
 
     public static void extract()
     {
+        rightArm = null;
+        leftArm = null;
+
         Minecraft minecraft = Minecraft.getInstance();
         AbstractClientPlayer player = minecraft.player;
-        AvatarRenderState state = minecraft.gameRenderer.gameRenderState().levelRenderState.playerRenderState.avatarRenderState;
-        Morph morph = player == null ? null : Morph.getMorph(player);
 
-        if (state == null || morph == null || morph.getForm() == null)
+        if (player == null)
+        {
+            return;
+        }
+
+        Morph morph = Morph.getMorph(player);
+
+        if (morph == null || morph.getForm() == null)
         {
             return;
         }
 
         FormRenderer<?> renderer = FormUtilsClient.getRenderer(morph.getForm());
 
-        if (renderer != null)
+        if (renderer == null)
         {
-            state.setData(RIGHT_ARM, capture(renderer, player, state.lightCoords, InteractionHand.MAIN_HAND));
-            state.setData(LEFT_ARM, capture(renderer, player, state.lightCoords, InteractionHand.OFF_HAND));
+            return;
         }
+
+        int light = minecraft.getEntityRenderDispatcher().getPackedLightCoords(player, minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false));
+
+        rightArm = capture(renderer, player, light, InteractionHand.MAIN_HAND);
+        leftArm = capture(renderer, player, light, InteractionHand.OFF_HAND);
     }
 
     private static BBSScene capture(FormRenderer<?> renderer, AbstractClientPlayer player, int light, InteractionHand hand)
@@ -62,10 +69,9 @@ public final class BBSFirstPersonRendering
         return replaced[0] ? scene : null;
     }
 
-    public static boolean submitArm(PlayerRenderState player, HumanoidArm arm, PoseStack stack)
+    public static boolean submitArm(HumanoidArm arm, PoseStack stack)
     {
-        AvatarRenderState avatar = player.avatarRenderState;
-        BBSScene scene = avatar == null ? null : avatar.getData(arm == HumanoidArm.RIGHT ? RIGHT_ARM : LEFT_ARM);
+        BBSScene scene = arm == HumanoidArm.RIGHT ? rightArm : leftArm;
 
         if (scene == null)
         {
@@ -100,7 +106,7 @@ public final class BBSFirstPersonRendering
         return active;
     }
 
-    public static void render(RenderPass pass, GpuTextureView color, GpuTextureView depth)
+    public static void render(GpuTextureView color, GpuTextureView depth)
     {
         if (COMMANDS.isEmpty())
         {
@@ -110,7 +116,7 @@ public final class BBSFirstPersonRendering
         List<BBSRenderCommand> commands = List.copyOf(COMMANDS);
 
         COMMANDS.clear();
-        ((BBSResumableRenderPass) pass).suspend(() -> BBSRenderContext.render(commands, RenderSystem.getDevice().createCommandEncoder(), color, depth));
+        BBSRenderContext.render(commands, RenderSystem.getDevice().createCommandEncoder(), color, depth);
     }
 
     public static void end()

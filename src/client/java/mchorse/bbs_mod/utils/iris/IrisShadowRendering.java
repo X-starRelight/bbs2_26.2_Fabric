@@ -3,12 +3,10 @@ package mchorse.bbs_mod.utils.iris;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.systems.RenderPass;
 import mchorse.bbs_mod.client.BBSRendering;
 import mchorse.bbs_mod.client.BBSWorldRenderContext;
 import mchorse.bbs_mod.graphics.BBSRenderCommand;
 import mchorse.bbs_mod.graphics.BBSRenderContext;
-import mchorse.bbs_mod.graphics.BBSResumableRenderPass;
 import mchorse.bbs_mod.graphics.BBSScene;
 import net.irisshaders.iris.shadows.ShadowRenderer;
 import net.minecraft.client.Minecraft;
@@ -50,16 +48,13 @@ public final class IrisShadowRendering
         render();
     }
 
-    public static void render(RenderPass pass)
+    public static void render()
     {
-        if (!COMMANDS.isEmpty())
+        if (COMMANDS.isEmpty())
         {
-            ((BBSResumableRenderPass) pass).suspend(IrisShadowRendering::render);
+            return;
         }
-    }
 
-    private static void render()
-    {
         List<BBSRenderCommand> commands = List.copyOf(COMMANDS);
         RenderTarget target = Minecraft.getInstance().gameRenderer.mainRenderTarget();
 

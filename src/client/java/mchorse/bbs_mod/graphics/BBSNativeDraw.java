@@ -230,15 +230,33 @@ public final class BBSNativeDraw implements BBSRenderCommand
                 children = context.snapshot();
             }
 
-            try (FeatureRenderDispatcher.PreparedFrame frame = renderer().prepareFrame(storage); RenderPass pass = BBSTransparency.createPass(encoder, () -> "BBS Minecraft geometry", color, depth))
+            GpuTextureView previousColor = RenderSystem.outputColorTextureOverride;
+            GpuTextureView previousDepth = RenderSystem.outputDepthTextureOverride;
+
+            RenderSystem.outputColorTextureOverride = color;
+            RenderSystem.outputDepthTextureOverride = depth;
+
+            if (scissor != null)
+            {
+                RenderSystem.enableScissorForRenderTypeDraws(scissor.left(), scissor.top(), scissor.width(), scissor.height());
+            }
+
+            try (FeatureRenderDispatcher.PreparedFrame frame = renderer().prepareFrame(storage))
+            {
+                frame.executeSolid();
+                frame.executeTranslucent();
+                frame.executeTranslucentAfterTerrain();
+                frame.executeAlwaysOnTop();
+            }
+            finally
             {
                 if (scissor != null)
                 {
-                    pass.enableScissor(scissor.left(), scissor.top(), scissor.width(), scissor.height());
+                    RenderSystem.disableScissorForRenderTypeDraws();
                 }
 
-                RenderSystem.bindDefaultUniforms(pass);
-                FeatureRenderDispatcher.renderAllFeatures(pass, frame);
+                RenderSystem.outputColorTextureOverride = previousColor;
+                RenderSystem.outputDepthTextureOverride = previousDepth;
             }
 
             buffers.endFrame();

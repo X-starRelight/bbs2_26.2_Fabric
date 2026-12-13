@@ -1,12 +1,10 @@
 package mchorse.bbs_mod.client;
 
+import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.textures.GpuTextureView;
 import mchorse.bbs_mod.graphics.BBSRenderCommand;
 import mchorse.bbs_mod.graphics.BBSRenderContext;
-import mchorse.bbs_mod.graphics.BBSResumableRenderPass;
 import mchorse.bbs_mod.graphics.BBSScene;
 import mchorse.bbs_mod.graphics.BBSTransparency;
 import mchorse.bbs_mod.graphics.DepthPicker;
@@ -19,18 +17,15 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.PrimitiveTopology;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelExtractionContext;
-import mchorse.bbs_mod.utils.iris.IrisUtils;
 import mchorse.bbs_mod.utils.iris.IrisShadowRendering;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayerGroup;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
-import net.minecraft.client.renderer.oit.OitRenderPassProvider;
-import net.minecraft.client.renderer.oit.OitStage;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fc;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Supplier;
 
 public final class BBSWorldRendering
 {
@@ -41,7 +36,6 @@ public final class BBSWorldRendering
 
     private static boolean extracting;
     private static BBSScene films = BBSScene.EMPTY;
-    private static List<BBSRenderCommand> translucentCommands = List.of();
 
     public static boolean isExtracting()
     {
@@ -57,7 +51,7 @@ public final class BBSWorldRendering
     {
         BBSScene scene = BBSScene.capture((PoseStack stack) ->
         {
-            BBSRendering.renderCoolStuff(new BBSWorldRenderContext(stack, context.camera(), context.levelState().worldPartialTicks));
+            BBSRendering.renderCoolStuff(new BBSWorldRenderContext(stack, context.camera(), context.deltaTracker().getGameTimeDeltaPartialTick(false)));
             extractChromaBillboard();
         });
 
@@ -130,12 +124,7 @@ public final class BBSWorldRendering
         }
     }
 
-    public static RenderPass wrap(RenderPass pass, Supplier<RenderPass> reopen)
-    {
-        return BBSRendering.isIrisPresent() ? IrisUtils.wrapWorldPass(pass, reopen) : new BBSResumableRenderPass(pass, reopen);
-    }
-
-    public static void render(RenderPass pass)
+    public static void render(ChunkSectionLayerGroup group)
     {
         submit(films, new PoseStack());
         films = BBSScene.EMPTY;
@@ -147,41 +136,17 @@ public final class BBSWorldRendering
 
         List<BBSRenderCommand> commands = List.copyOf(COMMANDS);
 
-        COMMANDS.clear();
-
-        if (!(pass instanceof BBSResumableRenderPass resumable))
+        if (group == ChunkSectionLayerGroup.TRANSLUCENT)
         {
-            throw new IllegalStateException("BBS world rendering requires a resumable pass");
+            COMMANDS.clear();
         }
 
-        GpuTextureView color = Minecraft.getInstance().gameRenderer.mainRenderTarget().getColorTextureView();
-        GpuTextureView depth = Minecraft.getInstance().gameRenderer.mainRenderTarget().getDepthTextureView();
+        RenderTarget target = group.outputTarget();
+        BBSTransparency.Phase phase = group == ChunkSectionLayerGroup.TRANSLUCENT ? BBSTransparency.Phase.TRANSLUCENT : BBSTransparency.Phase.OPAQUE;
 
-        boolean improved = Minecraft.getInstance().gameRenderer.useImprovedTransparency();
-
-        translucentCommands = improved ? commands : List.of();
-        resumable.suspend(() ->
+        try (BBSTransparency transparency = new BBSTransparency(phase))
         {
-            try (BBSTransparency transparency = improved ? new BBSTransparency(null, null) : null)
-            {
-                BBSRenderContext.render(commands, RenderSystem.getDevice().createCommandEncoder(), color, depth);
-            }
-        });
-    }
-
-    public static void renderOit(OitStage stage, OitRenderPassProvider.Parameters parameters)
-    {
-        if (translucentCommands.isEmpty())
-        {
-            return;
-        }
-
-        GpuTextureView color = Minecraft.getInstance().gameRenderer.mainRenderTarget().getColorTextureView();
-        GpuTextureView depth = Minecraft.getInstance().gameRenderer.mainRenderTarget().getDepthTextureView();
-
-        try (BBSTransparency transparency = new BBSTransparency(stage, parameters))
-        {
-            BBSRenderContext.render(translucentCommands, RenderSystem.getDevice().createCommandEncoder(), color, depth);
+            BBSRenderContext.render(commands, RenderSystem.getDevice().createCommandEncoder(), target.getColorTextureView(), target.getDepthTextureView());
         }
     }
 
@@ -189,7 +154,6 @@ public final class BBSWorldRendering
     {
         COMMANDS.clear();
         films = BBSScene.EMPTY;
-        translucentCommands = List.of();
     }
 
     private BBSWorldRendering()
