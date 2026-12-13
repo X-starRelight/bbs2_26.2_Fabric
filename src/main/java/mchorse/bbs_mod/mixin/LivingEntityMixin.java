@@ -13,7 +13,6 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.EntityDimensions;
-import net.minecraft.world.item.component.SwingAnimation;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -41,10 +40,10 @@ public class LivingEntityMixin
         }
     }
 
-    @Inject(method = "swing", at = @At("RETURN"))
-    private void bbs$recordSwing(InteractionHand hand, SwingAnimation animation, boolean sendToSwingingEntity, CallbackInfoReturnable<Boolean> info)
+    @Inject(method = "swing(Lnet/minecraft/world/InteractionHand;Z)V", at = @At("RETURN"))
+    private void bbs$recordSwing(InteractionHand hand, boolean sendToSwingingEntity, CallbackInfo info)
     {
-        if (info.getReturnValue() && (Object) this instanceof ServerPlayer player)
+        if ((Object) this instanceof ServerPlayer player && player.swingTime == -1)
         {
             BBSMod.getActions().addAction(player, SwipeActionClip::new);
 

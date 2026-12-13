@@ -15,6 +15,8 @@ import com.mojang.blaze3d.pipeline.ColorTargetState;
 import com.mojang.blaze3d.platform.CompareOp;
 import com.mojang.blaze3d.pipeline.DepthStencilState;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.systems.ScissorState;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import mchorse.bbs_mod.graphics.texture.TextureBinding;
@@ -100,7 +102,7 @@ public final class BBSNativeDraw implements BBSRenderCommand
         return CURRENT.get() != null;
     }
 
-    public static boolean draw(PreparedRenderType type, StagedVertexBuffer.ExecuteInfo info, RenderPass pass, RenderPipeline pipeline)
+    public static boolean draw(PreparedRenderType type, StagedVertexBuffer.ExecuteInfo info)
     {
         BBSNativeDraw draw = CURRENT.get();
 
@@ -109,7 +111,7 @@ public final class BBSNativeDraw implements BBSRenderCommand
             return false;
         }
 
-        draw.drawLayer(type, info, pass, pipeline);
+        draw.drawLayer(type, info);
 
         return true;
     }
@@ -198,6 +200,15 @@ public final class BBSNativeDraw implements BBSRenderCommand
 
         List<BBSRenderCommand> children;
 
+        /*
+         * BBS submission may change the render-type scissor, and prepareFrame() may throw while
+         * it initializes resources. The outer state therefore has to be captured before any of
+         * it runs and restored from the outermost finally, so every exception path puts it back.
+         */
+        ScissorState previousScissor = new ScissorState(RenderSystem.getScissorStateForRenderTypeDraws());
+        GpuTextureView previousColor = RenderSystem.outputColorTextureOverride;
+        GpuTextureView previousDepth = RenderSystem.outputDepthTextureOverride;
+
         try (Scope scope = this.settings.scope() == null ? null : this.settings.scope().get())
         {
             this.activeScope = scope;
@@ -230,9 +241,11 @@ public final class BBSNativeDraw implements BBSRenderCommand
                 children = context.snapshot();
             }
 
-            GpuTextureView previousColor = RenderSystem.outputColorTextureOverride;
-            GpuTextureView previousDepth = RenderSystem.outputDepthTextureOverride;
-
+            /*
+             * prepareFrame() may throw while it initializes resources. Everything the overrides
+             * and the scissor touch is restored by the outer finally, and a scissor that was
+             * already enabled by an outer caller must be restored instead of being disabled.
+             */
             RenderSystem.outputColorTextureOverride = color;
             RenderSystem.outputDepthTextureOverride = depth;
 
@@ -248,16 +261,6 @@ public final class BBSNativeDraw implements BBSRenderCommand
                 frame.executeTranslucentAfterTerrain();
                 frame.executeAlwaysOnTop();
             }
-            finally
-            {
-                if (scissor != null)
-                {
-                    RenderSystem.disableScissorForRenderTypeDraws();
-                }
-
-                RenderSystem.outputColorTextureOverride = previousColor;
-                RenderSystem.outputDepthTextureOverride = previousDepth;
-            }
 
             buffers.endFrame();
         }
@@ -269,6 +272,9 @@ public final class BBSNativeDraw implements BBSRenderCommand
         }
         finally
         {
+            RenderSystem.getScissorStateForRenderTypeDraws().setFrom(previousScissor);
+            RenderSystem.outputColorTextureOverride = previousColor;
+            RenderSystem.outputDepthTextureOverride = previousDepth;
             this.pickerUniforms.clear();
             this.activeScope = null;
             this.originalTexture = null;
@@ -308,57 +314,86 @@ public final class BBSNativeDraw implements BBSRenderCommand
         }
     }
 
-    private void drawLayer(PreparedRenderType type, StagedVertexBuffer.ExecuteInfo info, RenderPass pass, RenderPipeline source)
+    private void drawLayer(PreparedRenderType type, StagedVertexBuffer.ExecuteInfo info)
     {
+        RenderPipeline source = type.pipeline();
+        RenderPipeline pipeline;
+        BBSShader picker = null;
+
         if (this.target >= 0)
         {
-            BBSShader shader = BBSNativePicker.get(source.getVertexFormatBinding(0), this.settings.boneIds());
+            picker = BBSNativePicker.get(source.getVertexFormatBinding(0), this.settings.boneIds());
+
             BBSShader.DrawState picking = new BBSShader.DrawState(source.getPrimitiveTopology(), this.state.cull() && source.isCull(), Optional.empty(), this.state.depth(), this.state.colorFormat(), this.state.colorMask());
 
-            pass.setPipeline(shader.pipeline(picking, List.of(source.getVertexFormatBindings())));
-            pass.setUniform(BBSShader.UNIFORM_BLOCK, this.pickerUniforms.get(shader));
+            pipeline = picker.pipeline(picking, List.of(source.getVertexFormatBindings()));
         }
         else
         {
-            RenderPipeline pipeline = this.pipeline(source);
+            pipeline = this.pipeline(source);
 
             if (!BBSTransparency.shouldRender(pipeline))
             {
                 return;
             }
 
-            pass.setPipeline(BBSTransparency.pipeline(pipeline));
-            RenderSystem.bindDefaultUniforms(pass);
-            pass.setUniform("DynamicTransforms", type.dynamicTransforms());
+            pipeline = BBSTransparency.pipeline(pipeline);
         }
 
-        pass.setVertexBuffer(0, info.vertexBuffer().slice());
+        RenderTarget target = type.outputTarget().getRenderTarget();
+        GpuTextureView color = RenderSystem.outputColorTextureOverride != null ? RenderSystem.outputColorTextureOverride : target.getColorTextureView();
+        GpuTextureView depth = target.useDepth ? (RenderSystem.outputDepthTextureOverride != null ? RenderSystem.outputDepthTextureOverride : target.getDepthTextureView()) : null;
+        CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
 
-        for (PreparedRenderType.Texture texture : type.textures())
+        try (RenderPass pass = encoder.createRenderPass(() -> "BBS " + type.pipeline(), color, Optional.empty(), depth, OptionalDouble.empty()))
         {
-            if (this.target < 0 || texture.name().equals("Sampler0"))
+            pass.setPipeline(pipeline);
+
+            ScissorState scissor = type.scissorState();
+
+            if (scissor.enabled())
             {
-                if (this.settings.texture() != null && texture.name().equals("Sampler0"))
-                {
-                    if (this.originalTexture == null && this.settings.sourceTexture() == null)
-                    {
-                        this.originalTexture = texture.textureView();
-                    }
-
-                    if (texture.textureView() == (this.settings.sourceTexture() == null ? this.originalTexture : this.settings.sourceTexture()))
-                    {
-                        pass.bindTexture(texture.name(), this.settings.texture().view(), this.settings.texture().sampler());
-
-                        continue;
-                    }
-                }
-
-                pass.bindTexture(texture.name(), texture.textureView(), texture.sampler());
+                pass.enableScissor(scissor.x(), scissor.y(), scissor.width(), scissor.height());
             }
-        }
 
-        pass.setIndexBuffer(info.indexBuffer(), info.indexType());
-        pass.drawIndexed(info.indexCount(), 1, info.firstIndex(), info.baseVertex(), 0);
+            if (picker == null)
+            {
+                RenderSystem.bindDefaultUniforms(pass);
+                pass.setUniform("DynamicTransforms", type.dynamicTransforms());
+            }
+            else
+            {
+                pass.setUniform(BBSShader.UNIFORM_BLOCK, this.pickerUniforms.get(picker));
+            }
+
+            pass.setVertexBuffer(0, info.vertexBuffer().slice());
+
+            for (PreparedRenderType.Texture texture : type.textures())
+            {
+                if (this.target < 0 || texture.name().equals("Sampler0"))
+                {
+                    if (this.settings.texture() != null && texture.name().equals("Sampler0"))
+                    {
+                        if (this.originalTexture == null && this.settings.sourceTexture() == null)
+                        {
+                            this.originalTexture = texture.textureView();
+                        }
+
+                        if (texture.textureView() == (this.settings.sourceTexture() == null ? this.originalTexture : this.settings.sourceTexture()))
+                        {
+                            pass.bindTexture(texture.name(), this.settings.texture().view(), this.settings.texture().sampler());
+
+                            continue;
+                        }
+                    }
+
+                    pass.bindTexture(texture.name(), texture.textureView(), texture.sampler());
+                }
+            }
+
+            pass.setIndexBuffer(info.indexBuffer(), info.indexType());
+            pass.drawIndexed(info.indexCount(), 1, info.firstIndex(), info.baseVertex(), 0);
+        }
     }
 
     private RenderPipeline pipeline(RenderPipeline source)

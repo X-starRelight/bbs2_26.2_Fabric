@@ -126,6 +126,19 @@ public final class BBSWorldRendering
 
     public static void render(ChunkSectionLayerGroup group)
     {
+        /*
+         * This group callback would draw film geometry against an empty pose into the group's
+         * output target, so it stays out of the shadow pass entirely; film geometry still
+         * reaches the shadow map through IrisShadowRendering.renderFilms.
+         *
+         * A frame that never reaches this callback is covered by end(), which drops whatever is
+         * still queued.
+         */
+        if (BBSRendering.isIrisShadowPass())
+        {
+            return;
+        }
+
         submit(films, new PoseStack());
         films = BBSScene.EMPTY;
 
@@ -150,6 +163,7 @@ public final class BBSWorldRendering
         }
     }
 
+    /** Fallback when a frame never reaches the group callback: drops whatever is still queued. */
     public static void end()
     {
         COMMANDS.clear();

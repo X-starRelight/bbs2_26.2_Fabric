@@ -27,6 +27,7 @@ public final class BBSFirstPersonRendering
     private static BBSScene rightArm;
     private static BBSScene leftArm;
     private static boolean active;
+    private static int depth;
 
     public static void extract()
     {
@@ -97,8 +98,11 @@ public final class BBSFirstPersonRendering
 
     public static void begin()
     {
-        COMMANDS.clear();
-        active = true;
+        if (depth++ == 0)
+        {
+            COMMANDS.clear();
+            active = true;
+        }
     }
 
     public static boolean isActive()
@@ -121,8 +125,11 @@ public final class BBSFirstPersonRendering
 
     public static void end()
     {
-        COMMANDS.clear();
-        active = false;
+        if (depth > 0 && --depth == 0)
+        {
+            COMMANDS.clear();
+            active = false;
+        }
     }
 
     private BBSFirstPersonRendering()

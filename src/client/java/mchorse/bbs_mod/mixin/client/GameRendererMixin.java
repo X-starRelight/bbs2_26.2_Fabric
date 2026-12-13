@@ -13,6 +13,7 @@ import mchorse.bbs_mod.client.BBSWorldRendering;
 import mchorse.bbs_mod.client.BBSWorldEnvironment;
 import org.joml.Matrix4f;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import org.spongepowered.asm.mixin.Mixin;
@@ -84,12 +85,12 @@ public class GameRendererMixin
     }
 
     @WrapMethod(method = "render")
-    private void bbs$frame(Operation<Void> original)
+    private void bbs$frame(DeltaTracker deltaTracker, boolean renderLevel, Operation<Void> original)
     {
         try
         {
             BBSRendering.beginRender();
-            original.call();
+            original.call(deltaTracker, renderLevel);
         }
         finally
         {
@@ -98,13 +99,13 @@ public class GameRendererMixin
     }
 
     @WrapMethod(method = "renderLevel")
-    private void bbs$world(Operation<Void> original)
+    private void bbs$world(DeltaTracker deltaTracker, Operation<Void> original)
     {
         BBSRendering.onWorldRenderBegin();
 
         try
         {
-            original.call();
+            original.call(deltaTracker);
         }
         finally
         {
@@ -112,9 +113,9 @@ public class GameRendererMixin
         }
     }
 
-    @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GameRenderer;applyPostEffects()V", shift = At.Shift.AFTER))
-    private void bbs$captureWorld(CallbackInfo info)
+    @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/fog/FogRenderer;endFrame()V", shift = At.Shift.AFTER))
+    private void bbs$captureWorld(DeltaTracker deltaTracker, boolean renderLevel, CallbackInfo info)
     {
-        BBSRendering.completeWorld();
+        BBSRendering.completeWorld(renderLevel);
     }
 }

@@ -1,8 +1,5 @@
 package mchorse.bbs_mod.utils.iris;
 
-import com.mojang.blaze3d.systems.RenderPass;
-import java.util.function.Supplier;
-
 import com.mojang.blaze3d.textures.GpuTexture;
 import joptsimple.internal.Strings;
 import mchorse.bbs_mod.BBSModClient;
@@ -76,11 +73,6 @@ public class IrisUtils
     public static void copyPipeline(RenderPipeline source, RenderPipeline target)
     {
         IrisPipelines.copyPipeline(source, target);
-    }
-
-    public static RenderPass wrapWorldPass(RenderPass pass, Supplier<RenderPass> reopen)
-    {
-        return pass;
     }
 
     public static boolean shouldOverrideShaders()
@@ -472,6 +464,12 @@ public class IrisUtils
         BBSMesh.setAdapter(IrisMeshRenderer::prepare);
         IrisApi.getInstance().registerShadowRenderCallback(IrisShadowRendering::renderFilms);
         PBRTextureLoaderRegistry.INSTANCE.register(IrisTextureWrapper.class, new IrisTextureWrapperLoader());
+    }
+
+    /** Releases textures BBS allocated for Iris's shadow pass (never Iris-owned ones). */
+    public static void close()
+    {
+        IrisShadowRendering.close();
     }
 
     public static void trackTexture(Texture texture)

@@ -2,6 +2,7 @@ package mchorse.bbs_mod.mixin.client.iris;
 
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.mojang.blaze3d.pipeline.RenderTarget;
 import mchorse.bbs_mod.client.BBSFirstPersonRendering;
 import net.irisshaders.iris.pathways.HandRenderer;
 import net.irisshaders.iris.pipeline.WorldRenderingPipeline;
@@ -33,6 +34,10 @@ public class HandRendererMixin
         try
         {
             original.call(view, tickDelta, camera, state, renderer, pipeline);
+
+            RenderTarget target = renderer.mainRenderTarget();
+
+            BBSFirstPersonRendering.render(target.getColorTextureView(), target.getDepthTextureView());
         }
         finally
         {

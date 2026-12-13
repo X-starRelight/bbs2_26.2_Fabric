@@ -11,7 +11,6 @@ import mchorse.bbs_mod.graphics.BBSRenderContext;
 import mchorse.bbs_mod.graphics.BBSRenderTargets;
 import mchorse.bbs_mod.graphics.BBSTransparency;
 import mchorse.bbs_mod.graphics.gui.BBSGuiSurface;
-import mchorse.bbs_mod.mixin.client.GameRendererAccessor;
 import mchorse.bbs_mod.mixin.client.WorldRendererAccessor;
 import net.minecraft.client.renderer.state.WindowRenderState;
 import mchorse.bbs_mod.graphics.Framebuffer;
@@ -353,7 +352,6 @@ public class BBSRendering
 
         targetsActive = true;
         EXPORT_TARGETS.begin(main, frameWidth, frameHeight);
-        EXPORT_TARGETS.begin(((GameRendererAccessor) mc.gameRenderer).bbs$getHudTarget(), frameWidth, frameHeight);
         EXPORT_TARGETS.begin(((WorldRendererAccessor) mc.levelRenderer).bbs$getOutlineTarget(), frameWidth, frameHeight);
         window.width = frameWidth;
         window.height = frameHeight;
@@ -444,6 +442,11 @@ public class BBSRendering
         BBSGuiSurface.close();
         EXPORT_TARGETS.close();
 
+        if (iris)
+        {
+            IrisUtils.close();
+        }
+
         if (texture != null)
         {
             texture.delete();
@@ -480,9 +483,30 @@ public class BBSRendering
         return null;
     }
 
-    public static void completeWorld()
+    public static void completeWorld(boolean renderLevel)
     {
         Minecraft mc = Minecraft.getInstance();
+
+        /*
+         * FogRenderer.endFrame() also runs on the title screen, while no world is loaded, and
+         * when renderLevel is false (the world was not rendered this frame). beginExtraction()
+         * still allocates the capture texture whenever a level exists, but the captured frame is
+         * incomplete or unrendered in both cases. Completing such a frame would either blit or
+         * post-process an unrendered main target, so completion is limited to real world frames;
+         * the outer GameRenderer wrapper still calls endRender() to restore the targets.
+         */
+        if (mc.level == null || !renderLevel || !mc.isGameLoadFinished())
+        {
+            return;
+        }
+
+        Texture capture = getTexture();
+
+        if (!capture.isValid())
+        {
+            return;
+        }
+
         RenderTarget target = mc.gameRenderer.mainRenderTarget();
 
         for (UIClipDataRenderer.Layer layer : layers)
@@ -498,7 +522,6 @@ public class BBSRendering
         }
         BBSHudRendering.render();
 
-        Texture capture = getTexture();
         int scale = getRenderScale();
 
         if (scale > 1 && target.width == capture.width * scale && target.height == capture.height * scale)

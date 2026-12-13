@@ -24,8 +24,8 @@ public class SodiumWorldRendererMixin
     }
 
     @ModifyVariable(method = "setupTerrain", at = @At("HEAD"), argsOnly = true, ordinal = 1)
-    private boolean bbs$waitForChunks(boolean immediate)
+    private boolean bbs$waitForChunks(boolean updateChunksImmediately)
     {
-        return immediate || ChunkRecordingSync.isSynchronizing();
+        return updateChunksImmediately || ChunkRecordingSync.isSynchronizing();
     }
 }

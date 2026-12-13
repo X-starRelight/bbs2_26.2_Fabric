@@ -1,5 +1,6 @@
 package mchorse.bbs_mod.mixin.client.iris;
 
+import mchorse.bbs_mod.utils.iris.IrisShadowRendering;
 import mchorse.bbs_mod.utils.iris.QueueMap;
 import mchorse.bbs_mod.utils.iris.ShaderCurves;
 import mchorse.bbs_mod.utils.iris.IrisUtils;
@@ -28,6 +29,8 @@ public class IrisMixin
     {
         ShaderCurves.reset();
         IrisUtils.setShaderProperties(null);
+        /* A pack reload invalidates the shadow target: release BBS's dummy attachment now. */
+        IrisShadowRendering.close();
     }
 
     @Inject(method = "setShadersDisabled", at = @At("HEAD"), remap = false)
@@ -35,6 +38,7 @@ public class IrisMixin
     {
         ShaderCurves.reset();
         IrisUtils.setShaderProperties(null);
+        IrisShadowRendering.close();
     }
 
     @Inject(method = "loadExternalShaderpack", at = @At("RETURN"), remap = false)
