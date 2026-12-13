@@ -22,7 +22,6 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
-import net.minecraft.world.level.block.entity.SignTextSlot;
 import net.minecraft.world.scores.PlayerTeam;
 
 public class SuperFakePlayer extends ServerPlayer
@@ -86,10 +85,8 @@ public class SuperFakePlayer extends ServerPlayer
     }
 
     @Override
-    public boolean startSleeping(BlockPos pos)
-    {
-        return false;
-    }
+    public void startSleeping(BlockPos pos)
+    {}
 
     @Override
     public boolean startRiding(Entity entity, boolean force, boolean sendEventAndTriggers)
@@ -98,7 +95,7 @@ public class SuperFakePlayer extends ServerPlayer
     }
 
     @Override
-    public void openTextEdit(SignBlockEntity sign, SignTextSlot slot)
+    public void openTextEdit(SignBlockEntity sign, boolean front)
     {}
 
     @Override

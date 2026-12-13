@@ -544,7 +544,7 @@ public class BBSCommands
         BlockPos to = BlockPosArgument.getBlockPos(source, "to");
 
         ServerLevel world = source.getSource().getLevel();
-        StructureTemplateManager structureTemplateManager = world.getStructureTemplateManager();
+        StructureTemplateManager structureTemplateManager = world.getStructureManager();
         StructureTemplate structureTemplate;
 
         try
