@@ -1,14 +1,14 @@
-#version 450
+#version 330
 
-#include <bbs:subtitles_uniforms.glsl>
+#moj_import <bbs:subtitles_uniforms.glsl>
 
 uniform sampler2D Sampler0;
 
 
-layout(location = 0) in vec2 texCoord0;
-layout(location = 1) in vec4 vertexColor;
+in vec2 texCoord0;
+in vec4 vertexColor;
 
-layout(location = 0) out vec4 fragColor;
+out vec4 fragColor;
 
 vec4 texture_blur(sampler2D tex, vec2 uv, float blur)
 {

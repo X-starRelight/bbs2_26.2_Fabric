@@ -1,16 +1,16 @@
-#version 450
+#version 330
 
-#include <bbs:picker_block_uniforms.glsl>
+#moj_import <bbs:picker_block_uniforms.glsl>
 
-layout(location = 0) in vec3 Position;
-layout(location = 1) in vec4 Color;
-layout(location = 2) in vec2 UV0;
-layout(location = 3) in ivec2 UV2;
+in vec3 Position;
+in vec4 Color;
+in vec2 UV0;
+in ivec2 UV2;
 
 
-layout(location = 0) out vec4 vertexColor;
-layout(location = 1) out vec2 texCoord0;
-layout(location = 2) flat out ivec2 texCoord2;
+out vec4 vertexColor;
+out vec2 texCoord0;
+flat out ivec2 texCoord2;
 
 void main()
 {

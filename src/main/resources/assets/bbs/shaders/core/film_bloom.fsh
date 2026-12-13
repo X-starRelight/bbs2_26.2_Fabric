@@ -1,12 +1,12 @@
-#version 450
+#version 330
 
-#include <bbs:film_bloom_uniforms.glsl>
+#moj_import <bbs:film_bloom_uniforms.glsl>
 
 uniform sampler2D Sampler0;
 uniform sampler2D Sampler1;
 
-layout(location = 0) in vec2 texCoord;
-layout(location = 0) out vec4 fragColor;
+in vec2 texCoord;
+out vec4 fragColor;
 
 const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
 const float KNEE = 0.5;

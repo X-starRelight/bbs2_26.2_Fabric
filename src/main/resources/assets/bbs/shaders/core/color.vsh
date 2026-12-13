@@ -1,10 +1,10 @@
-#version 450
+#version 330
 
-#include <bbs:color_uniforms.glsl>
+#moj_import <bbs:color_uniforms.glsl>
 
-layout(location = 0) in vec3 Position;
-layout(location = 1) in vec4 Color;
-layout(location = 0) out vec4 vertexColor;
+in vec3 Position;
+in vec4 Color;
+out vec4 vertexColor;
 
 void main()
 {

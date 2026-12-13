@@ -1,9 +1,9 @@
-#version 450
+#version 330
 
-layout(location = 0) in vec4 vertexColor;
-layout(location = 1) in vec2 texCoord;
+in vec4 vertexColor;
+in vec2 texCoord;
 uniform sampler2D Sampler0;
-#include <bbs:transparency.glsl>
+#moj_import <bbs:transparency.glsl>
 
 void main()
 {

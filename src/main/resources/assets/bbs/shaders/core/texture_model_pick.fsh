@@ -1,10 +1,10 @@
-#version 450
+#version 330
 
-#include <bbs:texture_model_pick_uniforms.glsl>
+#moj_import <bbs:texture_model_pick_uniforms.glsl>
 
 uniform sampler2D Sampler0;
-layout(location = 0) in vec2 texCoord;
-layout(location = 0) out vec4 fragColor;
+in vec2 texCoord;
+out vec4 fragColor;
 
 void main()
 {

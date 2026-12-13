@@ -1,15 +1,15 @@
-#version 450
+#version 330
 
-#include <bbs:multilink_uniforms.glsl>
+#moj_import <bbs:multilink_uniforms.glsl>
 
 uniform sampler2D Sampler0;
 uniform sampler2D Sampler3;
 
 
-layout(location = 0) in vec4 vertexColor;
-layout(location = 1) in vec2 texCoord0;
+in vec4 vertexColor;
+in vec2 texCoord0;
 
-layout(location = 0) out vec4 fragColor;
+out vec4 fragColor;
 
 void main()
 {

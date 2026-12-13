@@ -1,7 +1,7 @@
-#version 450
+#version 330
 
-layout(location = 0) in vec4 vertexColor;
-#include <bbs:transparency.glsl>
+in vec4 vertexColor;
+#moj_import <bbs:transparency.glsl>
 
 void main()
 {

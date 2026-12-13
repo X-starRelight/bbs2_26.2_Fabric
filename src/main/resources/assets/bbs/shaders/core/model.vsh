@@ -1,28 +1,28 @@
-#version 450
+#version 330
 
-#include <bbs:model_uniforms.glsl>
+#moj_import <bbs:model_uniforms.glsl>
 
-#include <bbs:lighting.glsl>
-#include <bbs:fog.glsl>
+#moj_import <bbs:lighting.glsl>
+#moj_import <bbs:fog.glsl>
 
-layout(location = 0) in vec3 Position;
-layout(location = 1) in vec4 Color;
-layout(location = 2) in vec2 UV0;
-layout(location = 3) in ivec2 UV1;
-layout(location = 4) in ivec2 UV2;
-layout(location = 5) in vec3 Normal;
+in vec3 Position;
+in vec4 Color;
+in vec2 UV0;
+in ivec2 UV1;
+in ivec2 UV2;
+in vec3 Normal;
 
 uniform sampler2D Sampler1;
 uniform sampler2D Sampler2;
 
 
 
-layout(location = 0) out vec2 vertexDistance;
-layout(location = 1) out vec4 vertexColor;
-layout(location = 2) out vec4 lightMapColor;
-layout(location = 3) out vec4 overlayColor;
-layout(location = 4) out vec2 texCoord0;
-layout(location = 5) out vec4 normal;
+out vec2 vertexDistance;
+out vec4 vertexColor;
+out vec4 lightMapColor;
+out vec4 overlayColor;
+out vec2 texCoord0;
+out vec4 normal;
 
 void main()
 {

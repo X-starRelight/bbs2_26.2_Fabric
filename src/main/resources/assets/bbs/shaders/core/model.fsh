@@ -1,19 +1,19 @@
-#version 450
+#version 330
 
-#include <bbs:model_uniforms.glsl>
+#moj_import <bbs:model_uniforms.glsl>
 
-#include <bbs:fog.glsl>
+#moj_import <bbs:fog.glsl>
 
 uniform sampler2D Sampler0;
 
-layout(location = 0) in vec2 vertexDistance;
-layout(location = 1) in vec4 vertexColor;
-layout(location = 2) in vec4 lightMapColor;
-layout(location = 3) in vec4 overlayColor;
-layout(location = 4) in vec2 texCoord0;
-layout(location = 5) in vec4 normal;
+in vec2 vertexDistance;
+in vec4 vertexColor;
+in vec4 lightMapColor;
+in vec4 overlayColor;
+in vec2 texCoord0;
+in vec4 normal;
 
-#include <bbs:transparency.glsl>
+#moj_import <bbs:transparency.glsl>
 
 void main()
 {

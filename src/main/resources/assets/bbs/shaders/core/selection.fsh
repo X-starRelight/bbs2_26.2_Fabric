@@ -1,6 +1,6 @@
-#version 450
+#version 330
 
-#include <bbs:selection_uniforms.glsl>
+#moj_import <bbs:selection_uniforms.glsl>
 
 uniform sampler2D Sampler0;
 
@@ -9,9 +9,9 @@ uniform sampler2D Sampler0;
 /* Screen (UI) pixels per document texel. Lets the outline keep a constant on-screen thickness and
  * dash size regardless of canvas size / zoom, instead of being one (possibly huge) document pixel. */
 
-layout(location = 0) in vec2 texCoord0;
+in vec2 texCoord0;
 
-layout(location = 0) out vec4 fragColor;
+out vec4 fragColor;
 
 /* The selection mask, sampled as 1.0 inside the selection and 0.0 outside. Anything sampled outside
  * the texture counts as unselected, so a selection touching the document border still gets an edge. */

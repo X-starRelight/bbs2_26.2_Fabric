@@ -1,11 +1,11 @@
-#version 450
+#version 330
 
-#include <bbs:film_bloom_uniforms.glsl>
+#moj_import <bbs:film_bloom_uniforms.glsl>
 
-layout(location = 0) in vec3 Position;
-layout(location = 1) in vec2 UV0;
+in vec3 Position;
+in vec2 UV0;
 
-layout(location = 0) out vec2 texCoord;
+out vec2 texCoord;
 
 void main()
 {

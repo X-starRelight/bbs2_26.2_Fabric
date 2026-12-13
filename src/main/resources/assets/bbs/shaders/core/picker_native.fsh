@@ -1,13 +1,13 @@
-#version 450
+#version 330
 
 #ifdef HAS_TEXTURE
 uniform sampler2D Sampler0;
 #endif
 
-layout(location = 0) in float alpha;
-layout(location = 1) in vec2 texCoord;
-layout(location = 2) flat in int index;
-layout(location = 0) out vec4 fragColor;
+in float alpha;
+in vec2 texCoord;
+flat in int index;
+out vec4 fragColor;
 
 void main()
 {

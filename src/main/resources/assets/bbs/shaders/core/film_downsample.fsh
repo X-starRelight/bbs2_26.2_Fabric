@@ -1,10 +1,10 @@
-#version 450
+#version 330
 
-#include <bbs:film_downsample_uniforms.glsl>
+#moj_import <bbs:film_downsample_uniforms.glsl>
 
 uniform sampler2D Sampler0;
 
-layout(location = 0) out vec4 fragColor;
+out vec4 fragColor;
 
 vec3 toLinear(vec3 color)
 {

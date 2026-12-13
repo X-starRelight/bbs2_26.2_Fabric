@@ -1,21 +1,21 @@
-#version 450
+#version 330
 
-#include <bbs:picker_native_uniforms.glsl>
+#moj_import <bbs:picker_native_uniforms.glsl>
 
-layout(location = 0) in vec3 Position;
+in vec3 Position;
 #ifdef HAS_COLOR
-layout(location = 1) in vec4 Color;
+in vec4 Color;
 #endif
 #ifdef HAS_TEXTURE
-layout(location = 2) in vec2 UV0;
+in vec2 UV0;
 #endif
 #ifdef HAS_LIGHT_COORDS
-layout(location = 4) in ivec2 UV2;
+in ivec2 UV2;
 #endif
 
-layout(location = 0) out float alpha;
-layout(location = 1) out vec2 texCoord;
-layout(location = 2) flat out int index;
+out float alpha;
+out vec2 texCoord;
+flat out int index;
 
 void main()
 {

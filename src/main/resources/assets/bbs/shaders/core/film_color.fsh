@@ -1,11 +1,11 @@
-#version 450
+#version 330
 
-#include <bbs:film_color_uniforms.glsl>
+#moj_import <bbs:film_color_uniforms.glsl>
 
 uniform sampler2D Sampler0;
 
-layout(location = 0) in vec2 texCoord;
-layout(location = 0) out vec4 fragColor;
+in vec2 texCoord;
+out vec4 fragColor;
 
 const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
 const float HALF_PI = 1.5707963;

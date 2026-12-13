@@ -1,18 +1,18 @@
-#version 450
+#version 330
 
-#include <bbs:particles_uniforms.glsl>
-#include <bbs:fog.glsl>
+#moj_import <bbs:particles_uniforms.glsl>
+#moj_import <bbs:fog.glsl>
 
-layout(location = 0) in vec3 Position;
-layout(location = 1) in vec2 UV0;
-layout(location = 2) in vec4 Color;
-layout(location = 3) in ivec2 UV2;
+in vec3 Position;
+in vec2 UV0;
+in vec4 Color;
+in ivec2 UV2;
 
 uniform sampler2D Sampler2;
 
-layout(location = 0) out vec2 vertexDistance;
-layout(location = 1) out vec2 texCoord0;
-layout(location = 2) out vec4 vertexColor;
+out vec2 vertexDistance;
+out vec2 texCoord0;
+out vec4 vertexColor;
 
 void main()
 {

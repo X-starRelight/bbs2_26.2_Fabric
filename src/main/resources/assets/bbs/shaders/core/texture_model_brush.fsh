@@ -1,13 +1,13 @@
-#version 450
+#version 330
 
-#include <bbs:texture_model_brush_uniforms.glsl>
+#moj_import <bbs:texture_model_brush_uniforms.glsl>
 
 uniform sampler2D BrushMask;
 uniform sampler2D SurfaceDepth;
 
-layout(location = 0) in vec2 texCoord;
-layout(location = 1) in vec4 projected;
-layout(location = 0) out vec4 fragColor;
+in vec2 texCoord;
+in vec4 projected;
+out vec4 fragColor;
 
 void main()
 {

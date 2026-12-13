@@ -1,12 +1,12 @@
-#version 450
+#version 330
 
-#include <bbs:texture_uniforms.glsl>
+#moj_import <bbs:texture_uniforms.glsl>
 
 uniform sampler2D Sampler0;
 
-layout(location = 0) in vec2 texCoord0;
-layout(location = 1) in vec4 vertexColor;
-#include <bbs:transparency.glsl>
+in vec2 texCoord0;
+in vec4 vertexColor;
+#moj_import <bbs:transparency.glsl>
 
 void main()
 {

@@ -1,13 +1,13 @@
-#version 450
+#version 330
 
-#include <bbs:selection_uniforms.glsl>
+#moj_import <bbs:selection_uniforms.glsl>
 
-layout(location = 0) in vec3 Position;
-layout(location = 1) in vec4 Color;
-layout(location = 2) in vec2 UV0;
+in vec3 Position;
+in vec4 Color;
+in vec2 UV0;
 
 
-layout(location = 0) out vec2 texCoord0;
+out vec2 texCoord0;
 
 void main()
 {
