@@ -74,17 +74,6 @@ public class DelegatingVertexConsumer implements VertexConsumer
     }
 
     @Override
-    public VertexConsumer setUv3(float u, float v)
-    {
-        if (this.consumer != null)
-        {
-            this.consumer.setUv3(u, v);
-        }
-
-        return this;
-    }
-
-    @Override
     public VertexConsumer setNormal(float x, float y, float z)
     {
         if (this.consumer != null)

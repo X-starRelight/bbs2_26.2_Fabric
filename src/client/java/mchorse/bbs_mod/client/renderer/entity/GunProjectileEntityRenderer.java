@@ -57,8 +57,8 @@ public class GunProjectileEntityRenderer extends EntityRenderer<GunProjectileEnt
         float pitch = Mth.rotLerp(tickDelta, projectile.xRotO, projectile.getXRot());
         float scale = Lerps.envelope(projectile.tickCount + tickDelta, 0, properties.fadeIn, out - properties.fadeOut, out);
 
-        if (properties.yaw) matrices.rotate(Axis.YP.rotationDegrees(bodyYaw));
-        if (properties.pitch) matrices.rotate(Axis.XP.rotationDegrees(-pitch));
+        if (properties.yaw) matrices.mulPose(Axis.YP.rotationDegrees(bodyYaw));
+        if (properties.pitch) matrices.mulPose(Axis.XP.rotationDegrees(-pitch));
         matrices.scale(scale, scale, scale);
         MatrixStackUtils.applyTransform(matrices, properties.projectileTransform);
 

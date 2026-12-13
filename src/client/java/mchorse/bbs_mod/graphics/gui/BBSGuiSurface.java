@@ -43,7 +43,7 @@ public final class BBSGuiSurface
 
         GuiRenderer renderer = RENDERERS.get(depth);
         RenderTarget main = mc.gameRenderer.mainRenderTarget();
-        RenderTarget target = new RenderTarget("BBS GUI", framebuffer.getMainTexture().getFormat().gpu, framebuffer.getDepthTexture().getFormat().gpu) {};
+        RenderTarget target = new RenderTarget("BBS GUI", framebuffer.getDepthTexture() != null, framebuffer.getMainTexture().getFormat().gpu) {};
         RenderTargetAccessor attachments = (RenderTargetAccessor) target;
 
         target.width = framebuffer.getMainTexture().width;

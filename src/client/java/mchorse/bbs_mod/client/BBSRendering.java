@@ -335,7 +335,7 @@ public class BBSRendering
 
         frameIndex++;
 
-        if (!frameCustom || !mc.gameRenderer.gameRenderState().shouldRenderLevel)
+        if (!frameCustom || mc.level == null)
         {
             return;
         }

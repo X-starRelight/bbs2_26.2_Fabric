@@ -15,7 +15,7 @@ import com.mojang.blaze3d.PrimitiveTopology;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.vertex.VertexFormat;
-import com.mojang.renderpearl.util.TextureViewAndSampler;
+import mchorse.bbs_mod.graphics.texture.TextureBinding;
 import mchorse.bbs_mod.client.BBSShaders;
 import mchorse.bbs_mod.graphics.shader.BBSMesh;
 import mchorse.bbs_mod.graphics.shader.BBSGeometry;
@@ -201,7 +201,7 @@ public final class BBSRenderContext implements AutoCloseable
         this.state.samplers.put("Sampler" + unit, texture::getSamplerBinding);
     }
 
-    public void setTexture(String name, TextureViewAndSampler texture)
+    public void setTexture(String name, TextureBinding texture)
     {
         this.state.samplers.put(name, () -> texture);
     }
@@ -363,13 +363,13 @@ public final class BBSRenderContext implements AutoCloseable
         return new BBSShader.DrawState(topology, this.state.cull, Optional.ofNullable(this.state.blend), depth, this.colorFormat, this.state.colorMask);
     }
 
-    private Map<String, TextureViewAndSampler> samplers(BBSShader shader)
+    private Map<String, TextureBinding> samplers(BBSShader shader)
     {
-        Map<String, TextureViewAndSampler> samplers = new HashMap<>();
+        Map<String, TextureBinding> samplers = new HashMap<>();
 
         for (String name : shader.getSamplers())
         {
-            Supplier<TextureViewAndSampler> sampler = this.state.samplers.get(name);
+            Supplier<TextureBinding> sampler = this.state.samplers.get(name);
 
             if (sampler != null)
             {
@@ -380,7 +380,7 @@ public final class BBSRenderContext implements AutoCloseable
                 GameRenderer renderer = Minecraft.getInstance().gameRenderer;
                 GpuTextureView texture = name.equals("Sampler1") ? renderer.overlayTexture().getTextureView() : renderer.levelLightmap();
 
-                samplers.put(name, new TextureViewAndSampler(texture, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST)));
+                samplers.put(name, new TextureBinding(texture, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST)));
             }
         }
 
@@ -577,7 +577,7 @@ public final class BBSRenderContext implements AutoCloseable
         private final Vector3f light0 = new Vector3f(0.2F, 1F, -0.7F).normalize();
         private final Vector3f light1 = new Vector3f(-0.2F, 1F, 0.7F).normalize();
         private final Vector4f fogColor = new Vector4f();
-        private final Map<String, Supplier<TextureViewAndSampler>> samplers = new HashMap<>();
+        private final Map<String, Supplier<TextureBinding>> samplers = new HashMap<>();
         private BBSShader shader = BBSShaders.getColor();
         private BlendFunction blend = BlendFunction.TRANSLUCENT;
         private CompareOp depthFunction = CompareOp.GREATER_THAN_OR_EQUAL;

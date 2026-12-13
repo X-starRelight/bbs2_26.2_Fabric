@@ -24,7 +24,7 @@ import mchorse.bbs_mod.graphics.BBSRenderContext;
 import mchorse.bbs_mod.graphics.BBSNativeDraw;
 import mchorse.bbs_mod.graphics.texture.Texture;
 import mchorse.bbs_mod.utils.colors.Color;
-import com.mojang.renderpearl.util.TextureViewAndSampler;
+import mchorse.bbs_mod.graphics.texture.TextureBinding;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
@@ -354,7 +354,7 @@ public class MobFormRenderer extends FormRenderer<MobForm> implements ITickable
 
             if (!this.form.mobID.get().equals("minecraft:ender_dragon"))
             {
-                stack.rotate(Axis.YP.rotation(MathUtils.PI));
+                stack.mulPose(Axis.YP.rotation(MathUtils.PI));
             }
 
             stack.last().normal().getScale(Vectors.EMPTY_3F);
@@ -394,11 +394,11 @@ public class MobFormRenderer extends FormRenderer<MobForm> implements ITickable
         {
             if (this.form.mobID.get().equals("minecraft:ender_dragon"))
             {
-                context.stack.rotate(Axis.YP.rotation(MathUtils.PI));
+                context.stack.mulPose(Axis.YP.rotation(MathUtils.PI));
 
                 if (context.world != null)
                 {
-                    context.world.rotate(Axis.YP.rotation(MathUtils.PI));
+                    context.world.mulPose(Axis.YP.rotation(MathUtils.PI));
                 }
             }
 
@@ -461,7 +461,7 @@ public class MobFormRenderer extends FormRenderer<MobForm> implements ITickable
         mchorse.bbs_mod.utils.pose.Pose pose = this.form.pose.get().copy();
         Link link = this.form.texture.get();
         Texture texture = link == null ? null : BBSModClient.getTextures().getTexture(link);
-        TextureViewAndSampler skin = texture == null ? null : new TextureViewAndSampler(texture.getTextureView(), texture.getSampler());
+        TextureBinding skin = texture == null ? null : new TextureBinding(texture.getTextureView(), texture.getSampler());
         BBSNativeDraw.Settings settings = new BBSNativeDraw.Settings(() -> MobRenderContext.push(state, capturedRig, pose, target >= 0, increment), target >= 0, skin, sourceTexture);
 
         camera.orientation.setFromNormalized(render.getInverseViewRotation());
@@ -535,7 +535,7 @@ public class MobFormRenderer extends FormRenderer<MobForm> implements ITickable
 
         if (handSwingProgress > 0 && this.prevHandSwing == 0)
         {
-            livingEntity.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
+            livingEntity.swing(InteractionHand.MAIN_HAND, false);
         }
 
         this.prevHandSwing = handSwingProgress;

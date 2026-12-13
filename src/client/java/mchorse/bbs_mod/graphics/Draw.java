@@ -92,8 +92,8 @@ public class Draw
         stack.pushPose();
 
         stack.translate(x1, y1, z1);
-        stack.rotate(com.mojang.math.Axis.YP.rotationDegrees(angle.yaw));
-        stack.rotate(com.mojang.math.Axis.XP.rotationDegrees(angle.pitch));
+        stack.mulPose(com.mojang.math.Axis.YP.rotationDegrees(angle.yaw));
+        stack.mulPose(com.mojang.math.Axis.XP.rotationDegrees(angle.pitch));
 
         fillBox(builder, stack, -thickness / 2, -thickness / 2, 0, thickness / 2, thickness / 2, (float) distance, r, g, b, a);
 
@@ -173,8 +173,8 @@ public class Draw
 
         stack.pushPose();
 
-        if (axis == Axis.X) stack.rotate(com.mojang.math.Axis.ZP.rotation(MathUtils.PI / 2F));
-        if (axis == Axis.Z) stack.rotate(com.mojang.math.Axis.XP.rotation(MathUtils.PI / 2F));
+        if (axis == Axis.X) stack.mulPose(com.mojang.math.Axis.ZP.rotation(MathUtils.PI / 2F));
+        if (axis == Axis.Z) stack.mulPose(com.mojang.math.Axis.XP.rotation(MathUtils.PI / 2F));
 
         float tubeR = thickness * 0.5F;
         Matrix4f mat = stack.last().pose();

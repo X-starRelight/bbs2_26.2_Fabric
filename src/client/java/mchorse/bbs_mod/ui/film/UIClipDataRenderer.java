@@ -8,7 +8,7 @@ import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.GpuFormat;
 import com.mojang.blaze3d.PrimitiveTopology;
 import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.renderpearl.util.TextureViewAndSampler;
+import mchorse.bbs_mod.graphics.texture.TextureBinding;
 import mchorse.bbs_mod.BBSModClient;
 import mchorse.bbs_mod.camera.clips.CameraClipContext;
 import mchorse.bbs_mod.camera.clips.misc.Filter;
@@ -147,7 +147,7 @@ public class UIClipDataRenderer
         BBSRenderContext render = BBSRenderContext.current();
         BufferBuilder builder = render.begin(PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
 
-        render.setTexture("Sampler0", new TextureViewAndSampler(texture.getTextureView(), RenderSystem.getSamplerCache().getClampToEdge(filter)));
+        render.setTexture("Sampler0", new TextureBinding(texture.getTextureView(), RenderSystem.getSamplerCache().getClampToEdge(filter)));
         quad(builder, matrix, x, y, width, height, color);
         render.draw(builder, BBSShaders.getTexture());
     }

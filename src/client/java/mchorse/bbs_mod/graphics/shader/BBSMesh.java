@@ -9,8 +9,8 @@ import com.mojang.blaze3d.vertex.VertexFormatElement;
 import com.mojang.blaze3d.systems.TransientMemory;
 import com.mojang.blaze3d.systems.CommandEncoder;
 import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.pipeline.CompiledRenderPipeline;
-import com.mojang.renderpearl.util.TextureViewAndSampler;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import mchorse.bbs_mod.graphics.texture.TextureBinding;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import mchorse.bbs_mod.graphics.BBSRenderCommand;
 import mchorse.bbs_mod.graphics.BBSRenderContext;
@@ -40,7 +40,7 @@ public final class BBSMesh implements BBSRenderCommand
     final BBSShader shader;
     final BBSShader.DrawState drawState;
     final BBSShader.Parameters parameters;
-    private final Map<String, TextureViewAndSampler> samplers;
+    private final Map<String, TextureBinding> samplers;
 
     public static void setAdapter(Adapter adapter)
     {
@@ -52,27 +52,27 @@ public final class BBSMesh implements BBSRenderCommand
         return modelViewOverrides > 0;
     }
 
-    public BBSMesh(MeshData mesh, BBSShader shader, BBSShader.DrawState drawState, Map<String, TextureViewAndSampler> samplers)
+    public BBSMesh(MeshData mesh, BBSShader shader, BBSShader.DrawState drawState, Map<String, TextureBinding> samplers)
     {
         this(new BBSGeometry(mesh, false), shader, drawState, samplers);
     }
 
-    public BBSMesh(MeshData mesh, BBSShader shader, BBSShader.DrawState drawState, Map<String, TextureViewAndSampler> samplers, Set<String> deferredSamplers)
+    public BBSMesh(MeshData mesh, BBSShader shader, BBSShader.DrawState drawState, Map<String, TextureBinding> samplers, Set<String> deferredSamplers)
     {
         this(new BBSGeometry(mesh, false), shader, drawState, samplers, null, null, 0, mesh.drawState().vertexCount(), deferredSamplers);
     }
 
-    public BBSMesh(BBSGeometry geometry, BBSShader shader, BBSShader.DrawState drawState, Map<String, TextureViewAndSampler> samplers)
+    public BBSMesh(BBSGeometry geometry, BBSShader shader, BBSShader.DrawState drawState, Map<String, TextureBinding> samplers)
     {
         this(geometry, shader, drawState, samplers, null, null, 0, geometry.getState().vertexCount());
     }
 
-    public BBSMesh(BBSGeometry geometry, BBSShader shader, BBSShader.DrawState drawState, Map<String, TextureViewAndSampler> samplers, VertexFormat instanceFormat, ByteBuffer instanceData, int first, int count)
+    public BBSMesh(BBSGeometry geometry, BBSShader shader, BBSShader.DrawState drawState, Map<String, TextureBinding> samplers, VertexFormat instanceFormat, ByteBuffer instanceData, int first, int count)
     {
         this(geometry, shader, drawState, samplers, instanceFormat, instanceData, first, count, Set.of());
     }
 
-    private BBSMesh(BBSGeometry geometry, BBSShader shader, BBSShader.DrawState drawState, Map<String, TextureViewAndSampler> samplers, VertexFormat instanceFormat, ByteBuffer instanceData, int first, int count, Set<String> deferredSamplers)
+    private BBSMesh(BBSGeometry geometry, BBSShader shader, BBSShader.DrawState drawState, Map<String, TextureBinding> samplers, VertexFormat instanceFormat, ByteBuffer instanceData, int first, int count, Set<String> deferredSamplers)
     {
         this.geometry = geometry;
         this.meshState = geometry.getState();
@@ -177,9 +177,9 @@ public final class BBSMesh implements BBSRenderCommand
         return this.prepare(encoder, Map.of());
     }
 
-    public Prepared prepare(CommandEncoder encoder, Map<String, TextureViewAndSampler> overrides)
+    public Prepared prepare(CommandEncoder encoder, Map<String, TextureBinding> overrides)
     {
-        Map<String, TextureViewAndSampler> samplers = new HashMap<>(this.samplers);
+        Map<String, TextureBinding> samplers = new HashMap<>(this.samplers);
 
         samplers.putAll(overrides);
 
@@ -220,29 +220,29 @@ public final class BBSMesh implements BBSRenderCommand
 
         long alignment = RenderSystem.getDevice().getDeviceInfo().limits().minUniformOffsetAlignment();
         GpuBufferSlice uniforms = this.parameters.data().hasRemaining() ? this.parameters.upload(memory, alignment) : null;
-        CompiledRenderPipeline pipeline = RenderSystem.getCompiledPipeline(BBSTransparency.pipeline(this.shader.pipeline(this.drawState, this.formats)));
+        RenderPipeline pipeline = BBSTransparency.pipeline(this.shader.pipeline(this.drawState, this.formats));
 
         return new Prepared(pipeline, buffers.vertices(), buffers.indices(), uniforms, this.meshState, samplers, instance, this.first, this.count);
     }
 
     public interface Adapter
     {
-        Prepared prepare(BBSMesh mesh, CommandEncoder encoder, Map<String, TextureViewAndSampler> samplers);
+        Prepared prepare(BBSMesh mesh, CommandEncoder encoder, Map<String, TextureBinding> samplers);
     }
 
-    public record Prepared(CompiledRenderPipeline pipeline, GpuBufferSlice vertices, GpuBufferSlice indices, GpuBufferSlice uniforms, MeshData.DrawState state, Map<String, TextureViewAndSampler> samplers, GpuBufferSlice instance, int first, int count, Map<String, GpuBufferSlice> nativeUniforms, Matrix4fc modelView)
+    public record Prepared(RenderPipeline pipeline, GpuBufferSlice vertices, GpuBufferSlice indices, GpuBufferSlice uniforms, MeshData.DrawState state, Map<String, TextureBinding> samplers, GpuBufferSlice instance, int first, int count, Map<String, GpuBufferSlice> nativeUniforms, Matrix4fc modelView)
     {
-        public Prepared(CompiledRenderPipeline pipeline, GpuBufferSlice vertices, GpuBufferSlice indices, GpuBufferSlice uniforms, MeshData.DrawState state, Map<String, TextureViewAndSampler> samplers, GpuBufferSlice instance, int first, int count, Map<String, GpuBufferSlice> nativeUniforms)
+        public Prepared(RenderPipeline pipeline, GpuBufferSlice vertices, GpuBufferSlice indices, GpuBufferSlice uniforms, MeshData.DrawState state, Map<String, TextureBinding> samplers, GpuBufferSlice instance, int first, int count, Map<String, GpuBufferSlice> nativeUniforms)
         {
             this(pipeline, vertices, indices, uniforms, state, samplers, instance, first, count, nativeUniforms, null);
         }
 
-        public Prepared(CompiledRenderPipeline pipeline, GpuBufferSlice vertices, GpuBufferSlice indices, GpuBufferSlice uniforms, MeshData.DrawState state, Map<String, TextureViewAndSampler> samplers, GpuBufferSlice instance, int first, int count)
+        public Prepared(RenderPipeline pipeline, GpuBufferSlice vertices, GpuBufferSlice indices, GpuBufferSlice uniforms, MeshData.DrawState state, Map<String, TextureBinding> samplers, GpuBufferSlice instance, int first, int count)
         {
             this(pipeline, vertices, indices, uniforms, state, samplers, instance, first, count, Map.of());
         }
 
-        public Prepared(CompiledRenderPipeline pipeline, GpuBufferSlice vertices, GpuBufferSlice indices, GpuBufferSlice uniforms, MeshData.DrawState state, Map<String, TextureViewAndSampler> samplers)
+        public Prepared(RenderPipeline pipeline, GpuBufferSlice vertices, GpuBufferSlice indices, GpuBufferSlice uniforms, MeshData.DrawState state, Map<String, TextureBinding> samplers)
         {
             this(pipeline, vertices, indices, uniforms, state, samplers, null, 0, state.vertexCount());
         }
@@ -303,9 +303,9 @@ public final class BBSMesh implements BBSRenderCommand
                 pass.setUniform(BBSShader.UNIFORM_BLOCK, this.uniforms);
             }
 
-            for (Map.Entry<String, TextureViewAndSampler> sampler : this.samplers.entrySet())
+            for (Map.Entry<String, TextureBinding> sampler : this.samplers.entrySet())
             {
-                pass.setUniform(sampler.getKey(), sampler.getValue().view(), sampler.getValue().sampler());
+                pass.bindTexture(sampler.getKey(), sampler.getValue().view(), sampler.getValue().sampler());
             }
 
             if (this.indices == null)

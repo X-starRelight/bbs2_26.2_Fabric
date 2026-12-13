@@ -639,8 +639,8 @@ public class Gizmo
     {
         stack.pushPose();
 
-        if (axis == Axis.X) stack.rotate(com.mojang.math.Axis.ZP.rotation(MathUtils.PI / 2F));
-        if (axis == Axis.Z) stack.rotate(com.mojang.math.Axis.XP.rotation(MathUtils.PI / 2F));
+        if (axis == Axis.X) stack.mulPose(com.mojang.math.Axis.ZP.rotation(MathUtils.PI / 2F));
+        if (axis == Axis.Z) stack.mulPose(com.mojang.math.Axis.XP.rotation(MathUtils.PI / 2F));
 
         Matrix4f matrix = stack.last().pose();
         Vector3f toCamera = new Vector3f(0F, 0F, 1F);
@@ -655,7 +655,7 @@ public class Gizmo
         /* A face-on ring has no far half. */
         if (toCamera.x * toCamera.x + toCamera.z * toCamera.z > toCamera.lengthSquared() * 1.0E-8F)
         {
-            stack.rotate(com.mojang.math.Axis.YP.rotation((float) -Math.atan2(toCamera.z, toCamera.x)));
+            stack.mulPose(com.mojang.math.Axis.YP.rotation((float) -Math.atan2(toCamera.z, toCamera.x)));
             vbo = vbo == this.rotateRingVbo ? this.rotateFrontRingVbo : this.rotateFrontStencilRingVbo;
         }
 
@@ -689,7 +689,7 @@ public class Gizmo
         if (toCamera.lengthSquared() > 1.0E-8F)
         {
             toCamera.normalize();
-            stack.rotate(new Quaternionf().rotationTo(0F, 1F, 0F, toCamera.x, toCamera.y, toCamera.z));
+            stack.mulPose(new Quaternionf().rotationTo(0F, 1F, 0F, toCamera.x, toCamera.y, toCamera.z));
         }
 
         stack.scale(VIEW_RING_SCALE, VIEW_RING_SCALE, VIEW_RING_SCALE);
@@ -751,8 +751,8 @@ public class Gizmo
         try (RenderState state = new RenderState())
         {
 
-            if (axis == Axis.X) stack.rotate(com.mojang.math.Axis.ZP.rotation(MathUtils.PI / 2F));
-            if (axis == Axis.Z) stack.rotate(com.mojang.math.Axis.XP.rotation(MathUtils.PI / 2F));
+            if (axis == Axis.X) stack.mulPose(com.mojang.math.Axis.ZP.rotation(MathUtils.PI / 2F));
+            if (axis == Axis.Z) stack.mulPose(com.mojang.math.Axis.XP.rotation(MathUtils.PI / 2F));
 
             int color = axis == Axis.X ? Colors.RED : (axis == Axis.Y ? Colors.GREEN : Colors.BLUE);
             float r = Colors.getR(color);

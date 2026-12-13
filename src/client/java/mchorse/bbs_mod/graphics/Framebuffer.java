@@ -63,8 +63,8 @@ public class Framebuffer implements AutoCloseable
 
         try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "BBS framebuffer blit", destination, clearColor))
         {
-            pass.setPipeline(RenderSystem.getCompiledPipeline(pipeline));
-            pass.setUniform("InSampler", source, RenderSystem.getSamplerCache().getClampToEdge(filter));
+            pass.setPipeline(pipeline);
+            pass.bindTexture("InSampler", source, RenderSystem.getSamplerCache().getClampToEdge(filter));
             pass.draw(3, 1, 0, 0);
         }
     }

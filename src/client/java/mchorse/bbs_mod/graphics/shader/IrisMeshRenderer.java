@@ -15,7 +15,7 @@ import com.mojang.blaze3d.PrimitiveTopology;
 import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormatElement;
-import com.mojang.renderpearl.util.TextureViewAndSampler;
+import mchorse.bbs_mod.graphics.texture.TextureBinding;
 import mchorse.bbs_mod.utils.iris.IrisUtils;
 import net.irisshaders.iris.pipeline.IrisPipelines;
 import net.irisshaders.iris.pipeline.programs.ShaderKey;
@@ -46,7 +46,7 @@ public final class IrisMeshRenderer
     private static final VertexFormat MODEL_FORMAT = vertexFormat(MODEL_INSTANCE);
     private static final Map<PipelineKey, RenderPipeline> PIPELINES = new HashMap<>();
 
-    public static BBSMesh.Prepared prepare(BBSMesh mesh, CommandEncoder encoder, Map<String, TextureViewAndSampler> samplers)
+    public static BBSMesh.Prepared prepare(BBSMesh mesh, CommandEncoder encoder, Map<String, TextureBinding> samplers)
     {
         if (!IrisUtils.shouldOverrideShaders())
         {
@@ -104,14 +104,14 @@ public final class IrisMeshRenderer
 
         PipelineKey key = new PipelineKey(mesh.drawState, unlit, format, instanceFormat);
         RenderPipeline pipeline = PIPELINES.computeIfAbsent(key, (PipelineKey entry) -> new MeshPipeline(entry, PIPELINES.size()));
-        Map<String, TextureViewAndSampler> textures = new HashMap<>(samplers);
+        Map<String, TextureBinding> textures = new HashMap<>(samplers);
 
-        textures.putIfAbsent("Sampler1", new TextureViewAndSampler(Minecraft.getInstance().gameRenderer.overlayTexture().getTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST)));
-        textures.putIfAbsent("Sampler2", new TextureViewAndSampler(Minecraft.getInstance().gameRenderer.levelLightmap(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST)));
+        textures.putIfAbsent("Sampler1", new TextureBinding(Minecraft.getInstance().gameRenderer.overlayTexture().getTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST)));
+        textures.putIfAbsent("Sampler2", new TextureBinding(Minecraft.getInstance().gameRenderer.levelLightmap(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST)));
 
         MeshData.DrawState state = new MeshData.DrawState(format, mesh.meshState.vertexCount(), mesh.meshState.indexCount(), mesh.meshState.primitiveTopology(), mesh.meshState.indexType());
 
-        return new BBSMesh.Prepared(RenderSystem.getCompiledPipeline(pipeline), vertexBuffer, indexBuffer, null, state, Map.copyOf(textures), instance, mesh.first, mesh.count, uniforms(mesh, memory, modelView), cached ? modelView : null);
+        return new BBSMesh.Prepared(pipeline, vertexBuffer, indexBuffer, null, state, Map.copyOf(textures), instance, mesh.first, mesh.count, uniforms(mesh, memory, modelView), cached ? modelView : null);
     }
 
     private static VertexFormat instanceFormat(String... attributes)
@@ -470,7 +470,7 @@ public final class IrisMeshRenderer
     {
         private MeshPipeline(PipelineKey key, int index)
         {
-            super(Identifier.fromNamespaceAndPath("bbs", "pipeline/iris_mesh/" + index), RenderPipelines.ENTITY_TRANSLUCENT_CULL.getShaders(), RenderPipelines.ENTITY_TRANSLUCENT_CULL.getShaderDefines(), RenderPipelines.ENTITY_TRANSLUCENT_CULL.getBindGroupLayouts(), new ColorTargetState[] {new ColorTargetState(key.state().blend(), key.state().colorFormat(), key.state().colorMask())}, key.state().depth().orElse(null), RenderPipelines.ENTITY_TRANSLUCENT_CULL.getPolygonMode(), key.state().cull(), key.instanceFormat() == null ? new VertexFormat[] {key.format()} : new VertexFormat[] {key.format(), key.instanceFormat()}, key.state().topology(), 0, RenderPipelines.ENTITY_TRANSLUCENT_CULL.getSortKey());
+            super(Identifier.fromNamespaceAndPath("bbs", "pipeline/iris_mesh/" + index), RenderPipelines.ENTITY_TRANSLUCENT_CULL.getVertexShader(), RenderPipelines.ENTITY_TRANSLUCENT_CULL.getFragmentShader(), RenderPipelines.ENTITY_TRANSLUCENT_CULL.getShaderDefines(), RenderPipelines.ENTITY_TRANSLUCENT_CULL.getBindGroupLayouts(), new ColorTargetState[] {new ColorTargetState(key.state().blend(), key.state().colorFormat(), key.state().colorMask())}, key.state().depth().orElse(null), RenderPipelines.ENTITY_TRANSLUCENT_CULL.getPolygonMode(), key.state().cull(), key.instanceFormat() == null ? new VertexFormat[] {key.format()} : new VertexFormat[] {key.format(), key.instanceFormat()}, key.state().topology(), RenderPipelines.ENTITY_TRANSLUCENT_CULL.getSortKey());
 
             IrisPipelines.copyPipeline(RenderPipelines.ENTITY_TRANSLUCENT_CULL, this);
 

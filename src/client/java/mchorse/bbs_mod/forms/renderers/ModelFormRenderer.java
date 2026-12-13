@@ -569,7 +569,7 @@ public class ModelFormRenderer extends FormRenderer<ModelForm> implements ITicka
                 }
             }
 
-            matrices.rotate(Axis.YP.rotation(MathUtils.PI));
+            matrices.mulPose(Axis.YP.rotation(MathUtils.PI));
             MatrixStackUtils.applyTransform(matrices, slot.transform);
             BBSModClient.getTextures().bindTexture(texture);
             BBSRenderContext.current().setDepthTest(true);
@@ -625,10 +625,10 @@ public class ModelFormRenderer extends FormRenderer<ModelForm> implements ITicka
             this.world.animator.applyActions(context.entity, model, context.getTransition());
             model.model.applyPose(this.getPose());
 
-            context.stack.rotate(Axis.YP.rotation(MathUtils.PI));
+            context.stack.mulPose(Axis.YP.rotation(MathUtils.PI));
             if (context.world != null)
             {
-                context.world.rotate(Axis.YP.rotation(MathUtils.PI));
+                context.world.mulPose(Axis.YP.rotation(MathUtils.PI));
             }
 
             BBSModClient.getTextures().bindTexture(texture);
@@ -704,11 +704,11 @@ public class ModelFormRenderer extends FormRenderer<ModelForm> implements ITicka
             }
             else
             {
-                context.stack.rotate(Axis.YP.rotation(MathUtils.PI));
+                context.stack.mulPose(Axis.YP.rotation(MathUtils.PI));
 
                 if (context.world != null)
                 {
-                    context.world.rotate(Axis.YP.rotation(MathUtils.PI));
+                    context.world.mulPose(Axis.YP.rotation(MathUtils.PI));
                 }
             }
 
@@ -759,7 +759,7 @@ public class ModelFormRenderer extends FormRenderer<ModelForm> implements ITicka
             model.form = this.form;
             ModelIKRuntime.apply(model, null, null);
 
-            stack.rotate(Axis.YP.rotation(MathUtils.PI));
+            stack.mulPose(Axis.YP.rotation(MathUtils.PI));
             this.captureMatrices(model);
         }
 
@@ -799,7 +799,7 @@ public class ModelFormRenderer extends FormRenderer<ModelForm> implements ITicka
                 }
                 else
                 {
-                    stack.rotate(Axis.YP.rotation(MathUtils.PI));
+                    stack.mulPose(Axis.YP.rotation(MathUtils.PI));
                 }
 
                 MatrixStackUtils.applyTransform(stack, part.transform.get());
@@ -875,7 +875,7 @@ public class ModelFormRenderer extends FormRenderer<ModelForm> implements ITicka
             model.model.applyPose(this.getPose());
         }
 
-        stack.rotate(Axis.YP.rotation(MathUtils.PI));
+        stack.mulPose(Axis.YP.rotation(MathUtils.PI));
         this.captureMatrices(model);
 
         Vector3f result = null;

@@ -80,7 +80,7 @@ public final class ModelIKDebug
             {
                 if (model instanceof BOBJModel)
                 {
-                    stack.rotate(Axis.YP.rotation(MathUtils.PI));
+                    stack.mulPose(Axis.YP.rotation(MathUtils.PI));
                 }
 
                 for (ModelIKCache.CompiledChain chain : compiled.chains())
@@ -148,7 +148,7 @@ public final class ModelIKDebug
             {
                 if (model instanceof BOBJModel)
                 {
-                    stack.rotate(Axis.YP.rotation(MathUtils.PI));
+                    stack.mulPose(Axis.YP.rotation(MathUtils.PI));
                 }
 
                 BufferBuilder builder = BBSRenderContext.current().begin(PrimitiveTopology.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);

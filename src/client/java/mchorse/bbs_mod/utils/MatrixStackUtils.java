@@ -57,9 +57,9 @@ public class MatrixStackUtils
     public static void applyTransform(PoseStack stack, Transform transform)
     {
         stack.translate(transform.translate.x, transform.translate.y, transform.translate.z);
-        stack.rotate(Axis.ZP.rotation(transform.rotate.z));
-        stack.rotate(Axis.YP.rotation(transform.rotate.y));
-        stack.rotate(Axis.XP.rotation(transform.rotate.x));
+        stack.mulPose(Axis.ZP.rotation(transform.rotate.z));
+        stack.mulPose(Axis.YP.rotation(transform.rotate.y));
+        stack.mulPose(Axis.XP.rotation(transform.rotate.x));
         scaleStack(stack, transform.scale.x, transform.scale.y, transform.scale.z);
     }
 

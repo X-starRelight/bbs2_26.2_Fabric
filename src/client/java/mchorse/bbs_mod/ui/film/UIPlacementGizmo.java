@@ -523,7 +523,7 @@ public class UIPlacementGizmo
 
         stack.pushPose();
         stack.translate(x1, y1, 0F);
-        stack.rotate(Axis.ZP.rotation((float) Math.atan2(dy, dx)));
+        stack.mulPose(Axis.ZP.rotation((float) Math.atan2(dy, dx)));
         context.batcher.box(0F, -0.5F, (float) Math.hypot(dx, dy), 0.5F, color);
         stack.popPose();
     }

@@ -63,7 +63,7 @@ public final class BBSRenderTargets implements AutoCloseable
 
         if (replacement == null || replacement.width != width || replacement.height != height || (replacement.getColorTexture() == null ? null : replacement.getColorTexture().getFormat()) != color || (replacement.getDepthTexture() == null ? null : replacement.getDepthTexture().getFormat()) != depth)
         {
-            RenderTarget created = new RenderTarget("BBS export", color, depth) {};
+            RenderTarget created = new RenderTarget("BBS export", depth != null, color) {};
 
             try
             {

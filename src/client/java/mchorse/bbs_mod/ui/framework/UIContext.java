@@ -434,7 +434,7 @@ public class UIContext implements IViewportStack
         /* Type-to-search needs character events before a text field gains focus. */
         boolean acceptsText = UIScreen.getCurrentMenu() == this.menu;
 
-        manager.onTextInputFocusChange(this, acceptsText);
+        manager.onTextInputFocusChange(acceptsText);
 
         if (acceptsText && this.activeElement instanceof UIElement element && this.activeElement.acceptsTextInput())
         {
@@ -446,7 +446,7 @@ public class UIContext implements IViewportStack
 
     public void stopTextInput()
     {
-        Minecraft.getInstance().textInputManager().stopTextInput(this);
+        Minecraft.getInstance().textInputManager().stopTextInput();
     }
 
     private void adjustScroll(UIElement element)

@@ -52,7 +52,7 @@ public class FormRenderingContext
             float bodyYaw = entity.getRenderBodyYaw(transition);
 
             this.world.translate(x, y, z);
-            this.world.rotate(Axis.YP.rotationDegrees(-bodyYaw));
+            this.world.mulPose(Axis.YP.rotationDegrees(-bodyYaw));
         }
 
         return this;

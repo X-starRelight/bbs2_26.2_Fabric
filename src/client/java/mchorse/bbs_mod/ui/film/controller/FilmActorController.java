@@ -214,7 +214,6 @@ public class FilmActorController
 
         this.puppet.setMovementInput(forward, sideways, jump, sneak, sprinting);
 
-        this.puppet.commonTick();
         this.puppet.tick();
 
         IEntity ghost = this.puppet.getEntity();
@@ -581,7 +580,7 @@ public class FilmActorController
                 return true;
             }
 
-            InputConstants.Key utilKey = InputConstants.Type.KEYBOARD.getOrCreate(BBSInput.toNativeKey(context.getKeyCode()));
+            InputConstants.Key utilKey = InputConstants.Type.KEYSYM.getOrCreate(BBSInput.toNativeKey(context.getKeyCode()));
 
             if (this.canControlWithKeyboard(utilKey))
             {

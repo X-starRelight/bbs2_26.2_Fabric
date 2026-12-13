@@ -8,7 +8,7 @@ import com.mojang.blaze3d.systems.CommandEncoder;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.renderpearl.util.TextureViewAndSampler;
+import mchorse.bbs_mod.graphics.texture.TextureBinding;
 import mchorse.bbs_mod.client.BBSRendering;
 import mchorse.bbs_mod.client.BBSShaders;
 import mchorse.bbs_mod.graphics.shader.BBSGeometry;
@@ -41,7 +41,7 @@ public final class BBSFramebufferDraw implements BBSRenderCommand
 
     private static void unpremultiply(CommandEncoder encoder, Framebuffer source, Framebuffer output)
     {
-        TextureViewAndSampler texture = new TextureViewAndSampler(source.getMainTexture().getTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
+        TextureBinding texture = new TextureBinding(source.getMainTexture().getTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
         BBSShader.DrawState state = new BBSShader.DrawState(PrimitiveTopology.QUADS, false, Optional.empty(), Optional.empty(), output.getMainTexture().getFormat().gpu, 15);
         BBSMesh.Prepared mesh = new BBSMesh(QUAD, BBSShaders.getUnpremultiply(), state, Map.of("Sampler0", texture)).prepare(encoder);
 
@@ -95,7 +95,7 @@ public final class BBSFramebufferDraw implements BBSRenderCommand
                 BBSRendering.renderOffscreen(() -> unpremultiply(encoder, framebuffer, output));
             }
 
-            TextureViewAndSampler texture = new TextureViewAndSampler((resolved == null ? framebuffer : resolved).getMainTexture().getTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
+            TextureBinding texture = new TextureBinding((resolved == null ? framebuffer : resolved).getMainTexture().getTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
             BBSMesh.Prepared prepared = this.composite.prepare(encoder, Map.of("Sampler0", texture));
 
             try (RenderPass pass = BBSTransparency.createPass(encoder, () -> "BBS framebuffer form", color, depth))

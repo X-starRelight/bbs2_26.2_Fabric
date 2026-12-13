@@ -39,7 +39,7 @@ public class ModelEquipmentRenderer
         {
             MatrixStackUtils.multiply(stack, matrix);
             MatrixStackUtils.applyTransform(stack, armorSlot.transform);
-            stack.rotate(Axis.XP.rotationDegrees(180F));
+            stack.mulPose(Axis.XP.rotationDegrees(180F));
             ActorEntityRenderer.armorRenderer.renderArmorSlot(stack, target, type.slot, type, light);
         }
         finally
@@ -76,8 +76,8 @@ public class ModelEquipmentRenderer
             try
             {
                 MatrixStackUtils.multiply(stack, matrix);
-                stack.rotate(Axis.XP.rotationDegrees(90F));
-                stack.rotate(Axis.YP.rotationDegrees(180F));
+                stack.mulPose(Axis.XP.rotationDegrees(90F));
+                stack.mulPose(Axis.YP.rotationDegrees(180F));
                 stack.translate(0F, 0.125F, 0F);
                 MatrixStackUtils.applyTransform(stack, armorSlot.transform);
                 BBSRenderContext.current().captureNative(stack, (pose, collector) -> state.submit(pose, collector, light, overlay, 0), color, -1);

@@ -15,7 +15,7 @@ import com.mojang.blaze3d.PrimitiveTopology;
 import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuSampler;
 import com.mojang.blaze3d.textures.GpuTextureView;
-import com.mojang.renderpearl.util.TextureViewAndSampler;
+import mchorse.bbs_mod.graphics.texture.TextureBinding;
 import mchorse.bbs_mod.camera.clips.misc.Filter;
 import mchorse.bbs_mod.film.filters.ColorFilterType;
 import mchorse.bbs_mod.graphics.shader.BBSMesh;
@@ -36,19 +36,19 @@ public class FilmPostProcessingRenderer implements AutoCloseable
 
     static RenderTarget createTarget(String name, int width, int height)
     {
-        return new TextureTarget(name, width, height, GpuFormat.RGBA16_FLOAT, null);
+        return new TextureTarget(name, width, height, false, GpuFormat.RGBA16_FLOAT);
     }
 
     static void draw(CommandEncoder encoder, BBSShader shader, Map<String, GpuTextureView> textures, GpuTextureView destination, int colorMask, Optional<Vector4fc> clearColor)
     {
         GpuSampler sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
         BBSShader.DrawState state = new BBSShader.DrawState(PrimitiveTopology.QUADS, false, Optional.empty(), Optional.empty(), destination.texture().getFormat(), colorMask);
-        Map<String, TextureViewAndSampler> samplers = new HashMap<>();
+        Map<String, TextureBinding> samplers = new HashMap<>();
         BBSMesh.Prepared prepared;
 
         for (Map.Entry<String, GpuTextureView> entry : textures.entrySet())
         {
-            samplers.put(entry.getKey(), new TextureViewAndSampler(entry.getValue(), sampler));
+            samplers.put(entry.getKey(), new TextureBinding(entry.getValue(), sampler));
         }
 
         try (ByteBufferBuilder memory = new ByteBufferBuilder(80))

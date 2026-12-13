@@ -82,7 +82,7 @@ public final class BBSShader
 
         for (String sampler : this.samplers)
         {
-            layout.withUniform(sampler, UniformType.COMBINED_IMAGE_SAMPLER);
+            layout.withSampler(sampler);
         }
 
         this.layout = layout.build();

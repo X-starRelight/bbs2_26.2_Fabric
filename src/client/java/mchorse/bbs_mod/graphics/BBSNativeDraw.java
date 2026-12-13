@@ -17,7 +17,7 @@ import com.mojang.blaze3d.pipeline.DepthStencilState;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.VertexFormat;
-import com.mojang.renderpearl.util.TextureViewAndSampler;
+import mchorse.bbs_mod.graphics.texture.TextureBinding;
 import mchorse.bbs_mod.forms.renderers.utils.RecolorVertexConsumer;
 import mchorse.bbs_mod.graphics.shader.BBSNativePicker;
 import mchorse.bbs_mod.graphics.shader.BBSShader;
@@ -297,7 +297,7 @@ public final class BBSNativeDraw implements BBSRenderCommand
             BBSShader shader = BBSNativePicker.get(source.getVertexFormatBinding(0), this.settings.boneIds());
             BBSShader.DrawState picking = new BBSShader.DrawState(source.getPrimitiveTopology(), this.state.cull() && source.isCull(), Optional.empty(), this.state.depth(), this.state.colorFormat(), this.state.colorMask());
 
-            pass.setPipeline(RenderSystem.getCompiledPipeline(shader.pipeline(picking, source.getVertexFormatBindings())));
+            pass.setPipeline(shader.pipeline(picking, List.of(source.getVertexFormatBindings())));
             pass.setUniform(BBSShader.UNIFORM_BLOCK, this.pickerUniforms.get(shader));
         }
         else
@@ -309,7 +309,7 @@ public final class BBSNativeDraw implements BBSRenderCommand
                 return;
             }
 
-            pass.setPipeline(RenderSystem.getCompiledPipeline(BBSTransparency.pipeline(pipeline)));
+            pass.setPipeline(BBSTransparency.pipeline(pipeline));
             RenderSystem.bindDefaultUniforms(pass);
             pass.setUniform("DynamicTransforms", type.dynamicTransforms());
         }
@@ -329,13 +329,13 @@ public final class BBSNativeDraw implements BBSRenderCommand
 
                     if (texture.textureView() == (this.settings.sourceTexture() == null ? this.originalTexture : this.settings.sourceTexture()))
                     {
-                        pass.setUniform(texture.name(), this.settings.texture().view(), this.settings.texture().sampler());
+                        pass.bindTexture(texture.name(), this.settings.texture().view(), this.settings.texture().sampler());
 
                         continue;
                     }
                 }
 
-                pass.setUniform(texture.name(), texture.textureView(), texture.sampler());
+                pass.bindTexture(texture.name(), texture.textureView(), texture.sampler());
             }
         }
 
@@ -346,7 +346,8 @@ public final class BBSNativeDraw implements BBSRenderCommand
     private RenderPipeline pipeline(RenderPipeline source)
     {
         /* Depth-only pipelines need a disabled color target to match the BBS render pass. */
-        ColorTargetState original = source.getColorTargetStates().isEmpty() ? null : source.getColorTargetStates().getFirst();
+        ColorTargetState[] colorTargets = source.getColorTargetStates();
+        ColorTargetState original = colorTargets.length == 0 ? null : colorTargets[0];
         Optional<BlendFunction> blend = original == null ? Optional.empty() : original.blendFunction();
         int colorMask = original == null ? ColorTargetState.WRITE_NONE : original.writeMask() & this.state.colorMask();
 
@@ -401,9 +402,9 @@ public final class BBSNativeDraw implements BBSRenderCommand
     private record PipelineKey(RenderPipeline source, ColorTargetState color, DepthStencilState depth, boolean cull)
     {}
 
-    public record Settings(Supplier<Scope> scope, boolean boneIds, TextureViewAndSampler texture, GpuTextureView sourceTexture)
+    public record Settings(Supplier<Scope> scope, boolean boneIds, TextureBinding texture, GpuTextureView sourceTexture)
     {
-        public Settings(Supplier<Scope> scope, boolean boneIds, TextureViewAndSampler texture)
+        public Settings(Supplier<Scope> scope, boolean boneIds, TextureBinding texture)
         {
             this(scope, boneIds, texture, null);
         }
@@ -424,7 +425,7 @@ public final class BBSNativeDraw implements BBSRenderCommand
     {
         private NativePipeline(PipelineKey key, int index)
         {
-            super(Identifier.fromNamespaceAndPath("bbs", "pipeline/native/" + index), key.source().getShaders(), key.source().getShaderDefines(), key.source().getBindGroupLayouts(), new ColorTargetState[] {key.color()}, key.depth(), key.source().getPolygonMode(), key.cull(), key.source().getVertexFormatBindings().toArray(VertexFormat[]::new), key.source().getPrimitiveTopology(), key.source().pushConstantSize(), key.source().getSortKey());
+            super(Identifier.fromNamespaceAndPath("bbs", "pipeline/native/" + index), key.source().getVertexShader(), key.source().getFragmentShader(), key.source().getShaderDefines(), key.source().getBindGroupLayouts(), new ColorTargetState[] {key.color()}, key.depth(), key.source().getPolygonMode(), key.cull(), key.source().getVertexFormatBindings(), key.source().getPrimitiveTopology(), key.source().getSortKey());
 
             if (FabricLoader.getInstance().isModLoaded("iris"))
             {

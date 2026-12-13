@@ -12,16 +12,18 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.input.InputQuirks;
 import org.joml.Vector2d;
 import org.joml.Vector2f;
-import org.lwjgl.sdl.SDLKeyboard;
-import org.lwjgl.sdl.SDLMouse;
+import org.lwjgl.glfw.GLFW;
 import org.lwjgl.system.MemoryStack;
 
-import java.nio.FloatBuffer;
+import java.nio.DoubleBuffer;
 
 public class Window
 {
     private static int verticalScroll;
     private static long lastScroll;
+    private static double lastCursorX;
+    private static double lastCursorY;
+    private static boolean hasCursorPosition;
 
     public static long getWindow()
     {
@@ -48,29 +50,44 @@ public class Window
     {
         int button = BBSInput.toNativeMouseButton(mouse);
 
-        return button != 0 && (SDLMouse.SDL_GetMouseState(null, null) & (1 << (button - 1))) != 0;
+        return button >= 0 && GLFW.glfwGetMouseButton(getWindow(), button) == GLFW.GLFW_PRESS;
     }
 
     public static boolean isCtrlPressed()
     {
-        return (SDLKeyboard.SDL_GetModState() & InputQuirks.EDIT_SHORTCUT_KEY_MODIFIER) != 0;
+        com.mojang.blaze3d.platform.Window window = Minecraft.getInstance().getWindow();
+
+        if (InputConstants.isKeyDown(window, InputConstants.KEY_LCONTROL) || InputConstants.isKeyDown(window, InputConstants.KEY_RCONTROL))
+        {
+            return true;
+        }
+
+        /* On macOS the edit shortcut key is Command, which matches InputQuirks' Ctrl-to-Cmd replacement. */
+        return InputQuirks.REPLACE_CTRL_KEY_WITH_CMD_KEY && (InputConstants.isKeyDown(window, InputConstants.KEY_LSUPER) || InputConstants.isKeyDown(window, InputConstants.KEY_RSUPER));
     }
 
     public static boolean isShiftPressed()
     {
-        return (SDLKeyboard.SDL_GetModState() & InputConstants.MOD_SHIFT) != 0;
+        com.mojang.blaze3d.platform.Window window = Minecraft.getInstance().getWindow();
+
+        return InputConstants.isKeyDown(window, InputConstants.KEY_LSHIFT) || InputConstants.isKeyDown(window, InputConstants.KEY_RSHIFT);
     }
 
     public static boolean isAltPressed()
     {
-        return (SDLKeyboard.SDL_GetModState() & InputConstants.MOD_ALT) != 0;
+        com.mojang.blaze3d.platform.Window window = Minecraft.getInstance().getWindow();
+
+        return InputConstants.isKeyDown(window, InputConstants.KEY_LALT) || InputConstants.isKeyDown(window, InputConstants.KEY_RALT);
     }
 
     public static boolean isKeyPressed(int key)
     {
-        int scancode = BBSInput.toNativeKey(key);
+        return key >= 0 && InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), key);
+    }
 
-        return scancode != 0 && InputConstants.isKeyDown(scancode);
+    public static boolean isCursorDisabled()
+    {
+        return GLFW.glfwGetInputMode(getWindow(), GLFW.GLFW_CURSOR) == GLFW.GLFW_CURSOR_DISABLED;
     }
 
     public static String getClipboard()
@@ -143,17 +160,17 @@ public class Window
 
     public static void moveCursor(double x, double y)
     {
-        SDLMouse.SDL_WarpMouseInWindow(getWindow(), (float) x, (float) y);
+        GLFW.glfwSetCursorPos(getWindow(), x, y);
     }
 
     public static Vector2d getCursor()
     {
         try (MemoryStack stack = MemoryStack.stackPush())
         {
-            FloatBuffer x = stack.mallocFloat(1);
-            FloatBuffer y = stack.mallocFloat(1);
+            DoubleBuffer x = stack.mallocDouble(1);
+            DoubleBuffer y = stack.mallocDouble(1);
 
-            SDLMouse.SDL_GetMouseState(x, y);
+            GLFW.glfwGetCursorPos(getWindow(), x, y);
 
             return new Vector2d(x.get(0), y.get(0));
         }
@@ -163,9 +180,10 @@ public class Window
     {
         try (MemoryStack stack = MemoryStack.stackPush())
         {
-            FloatBuffer x = stack.mallocFloat(1);
+            DoubleBuffer x = stack.mallocDouble(1);
+            DoubleBuffer y = stack.mallocDouble(1);
 
-            SDLMouse.SDL_GetMouseState(x, null);
+            GLFW.glfwGetCursorPos(getWindow(), x, y);
 
             return x.get(0);
         }
@@ -175,30 +193,41 @@ public class Window
     {
         long window = getWindow();
 
-        if (SDLMouse.SDL_GetWindowRelativeMouseMode(window) != disabled)
-        {
-            SDLMouse.SDL_SetWindowRelativeMouseMode(window, disabled);
-            SDLMouse.SDL_GetRelativeMouseState(null, null);
-        }
+        GLFW.glfwSetInputMode(window, GLFW.GLFW_CURSOR, disabled ? GLFW.GLFW_CURSOR_DISABLED : GLFW.GLFW_CURSOR_NORMAL);
+        hasCursorPosition = false;
     }
 
     public static void consumeMouseDelta(Vector2f delta)
     {
+        delta.zero();
+
+        long window = getWindow();
+
+        if (!Minecraft.getInstance().isWindowActive() || GLFW.glfwGetInputMode(window, GLFW.GLFW_CURSOR) != GLFW.GLFW_CURSOR_DISABLED)
+        {
+            hasCursorPosition = false;
+
+            return;
+        }
+
         try (MemoryStack stack = MemoryStack.stackPush())
         {
-            FloatBuffer x = stack.mallocFloat(1);
-            FloatBuffer y = stack.mallocFloat(1);
+            DoubleBuffer x = stack.mallocDouble(1);
+            DoubleBuffer y = stack.mallocDouble(1);
 
-            SDLMouse.SDL_GetRelativeMouseState(x, y);
+            GLFW.glfwGetCursorPos(window, x, y);
 
-            if (Minecraft.getInstance().isWindowActive() && SDLMouse.SDL_GetWindowRelativeMouseMode(getWindow()))
+            double currentX = x.get(0);
+            double currentY = y.get(0);
+
+            if (hasCursorPosition)
             {
-                delta.set(x.get(0), y.get(0));
+                delta.set((float) (currentX - lastCursorX), (float) (currentY - lastCursorY));
             }
-            else
-            {
-                delta.zero();
-            }
+
+            lastCursorX = currentX;
+            lastCursorY = currentY;
+            hasCursorPosition = true;
         }
     }
 
@@ -217,7 +246,7 @@ public class Window
 
     public static void setStandardCursor(int shape)
     {
-        if (SDLMouse.SDL_GetWindowRelativeMouseMode(getWindow()))
+        if (isCursorDisabled())
         {
             return;
         }

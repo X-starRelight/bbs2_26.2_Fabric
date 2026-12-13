@@ -2,7 +2,7 @@ package mchorse.bbs_mod.utils;
 
 import com.mojang.blaze3d.platform.Window;
 import net.minecraft.client.Minecraft;
-import org.lwjgl.sdl.SDLVideo;
+import org.lwjgl.glfw.GLFW;
 import org.lwjgl.system.MemoryStack;
 
 import java.nio.IntBuffer;
@@ -30,7 +30,7 @@ public class WorldExportWindowSession
 
         if (this.snapshot.maximized)
         {
-            SDLVideo.SDL_RestoreWindow(handle);
+            GLFW.glfwRestoreWindow(handle);
         }
 
         if (window.getScreenWidth() != width || window.getScreenHeight() != height)
@@ -69,7 +69,7 @@ public class WorldExportWindowSession
 
             if (this.snapshot.maximized)
             {
-                SDLVideo.SDL_MaximizeWindow(handle);
+                GLFW.glfwMaximizeWindow(handle);
             }
         }
 
@@ -88,7 +88,7 @@ public class WorldExportWindowSession
 
         if (position.x != this.snapshot.x || position.y != this.snapshot.y)
         {
-            SDLVideo.SDL_SetWindowPosition(handle, this.snapshot.x, this.snapshot.y);
+            GLFW.glfwSetWindowPos(handle, this.snapshot.x, this.snapshot.y);
         }
     }
 
@@ -104,8 +104,8 @@ public class WorldExportWindowSession
         private static WindowSnapshot capture(Window window, long handle)
         {
             Position position = Position.capture(handle);
-            boolean maximized = (SDLVideo.SDL_GetWindowFlags(handle) & SDLVideo.SDL_WINDOW_MAXIMIZED) != 0;
-            boolean fullscreen = (SDLVideo.SDL_GetWindowFlags(handle) & SDLVideo.SDL_WINDOW_FULLSCREEN) != 0;
+            boolean maximized = GLFW.glfwGetWindowAttrib(handle, GLFW.GLFW_MAXIMIZED) == GLFW.GLFW_TRUE;
+            boolean fullscreen = GLFW.glfwGetWindowMonitor(handle) != 0;
 
             return new WindowSnapshot(window.getScreenWidth(), window.getScreenHeight(), position.x, position.y, maximized, fullscreen);
         }
@@ -133,7 +133,7 @@ public class WorldExportWindowSession
                 IntBuffer x = stack.mallocInt(1);
                 IntBuffer y = stack.mallocInt(1);
 
-                SDLVideo.SDL_GetWindowPosition(handle, x, y);
+                GLFW.glfwGetWindowPos(handle, x, y);
 
                 return new Position(x.get(0), y.get(0));
             }

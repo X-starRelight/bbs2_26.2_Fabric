@@ -88,7 +88,7 @@ public final class ModelPhysicsDebug
             {
                 if (model instanceof BOBJModel)
                 {
-                    stack.rotate(Axis.YP.rotation(MathUtils.PI));
+                    stack.mulPose(Axis.YP.rotation(MathUtils.PI));
                 }
 
                 /* The wind is one field for the whole model: resolve its world direction and base magnitude once,
@@ -178,7 +178,7 @@ public final class ModelPhysicsDebug
             {
                 if (model instanceof BOBJModel)
                 {
-                    stack.rotate(Axis.YP.rotation(MathUtils.PI));
+                    stack.mulPose(Axis.YP.rotation(MathUtils.PI));
                 }
 
                 BufferBuilder builder = BBSRenderContext.current().begin(PrimitiveTopology.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);

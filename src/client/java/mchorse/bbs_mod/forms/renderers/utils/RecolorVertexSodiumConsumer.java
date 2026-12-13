@@ -22,13 +22,13 @@ public class RecolorVertexSodiumConsumer extends RecolorVertexConsumer implement
     }
 
     @Override
-    public boolean canUseIntrinsics()
+    public boolean sodium$canUseIntrinsics()
     {
         return this.writer != null;
     }
 
     @Override
-    public void push(MemoryStack memoryStack, long source, int count, VertexFormat format)
+    public void sodium$push(MemoryStack memoryStack, long source, int count, VertexFormat format)
     {
         if (this.writer == null)
         {
@@ -73,7 +73,7 @@ public class RecolorVertexSodiumConsumer extends RecolorVertexConsumer implement
                 this.multiplyChannel(address + 3, this.color.a);
             }
 
-            this.writer.push(temporary, copy, count, format);
+            this.writer.sodium$push(temporary, copy, count, format);
         }
     }
 

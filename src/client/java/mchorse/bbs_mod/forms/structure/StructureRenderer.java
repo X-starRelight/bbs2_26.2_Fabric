@@ -14,7 +14,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.pipeline.BlendFunction;
 import com.mojang.blaze3d.PrimitiveTopology;
 import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.renderpearl.util.TextureViewAndSampler;
+import mchorse.bbs_mod.graphics.texture.TextureBinding;
 import mchorse.bbs_mod.client.BBSShaders;
 import mchorse.bbs_mod.forms.forms.StructureForm;
 import mchorse.bbs_mod.graphics.BBSRenderContext;
@@ -144,7 +144,7 @@ public class StructureRenderer
                 Layer layer = entry.getKey();
                 AbstractTexture atlas = Minecraft.getInstance().getTextureManager().getTexture(layer.atlas());
 
-                render.setTexture("Sampler0", new TextureViewAndSampler(atlas.getTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST, true)));
+                render.setTexture("Sampler0", new TextureBinding(atlas.getTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST, true)));
                 render.setBlend(target < 0 && layer.type().translucent() ? BlendFunction.TRANSLUCENT : null);
 
                 if (target < 0)

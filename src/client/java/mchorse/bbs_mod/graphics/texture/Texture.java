@@ -6,7 +6,6 @@ import com.mojang.blaze3d.textures.GpuSampler;
 import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.opengl.GlStateManager;
-import com.mojang.renderpearl.util.TextureViewAndSampler;
 import mchorse.bbs_mod.utils.resources.Pixels;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL13;
@@ -117,9 +116,9 @@ public class Texture implements AutoCloseable
         });
     }
 
-    public TextureViewAndSampler getSamplerBinding()
+    public TextureBinding getSamplerBinding()
     {
-        return new TextureViewAndSampler(this.getTextureView(), this.getSampler());
+        return new TextureBinding(this.getTextureView(), this.getSampler());
     }
 
     public boolean isMipmap()

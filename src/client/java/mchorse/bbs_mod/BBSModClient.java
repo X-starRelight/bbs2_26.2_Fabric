@@ -770,7 +770,7 @@ public class BBSModClient implements ClientModInitializer
 
     private KeyMapping createKey(String id, int key)
     {
-        return KeyMappingHelper.registerKeyMapping(new KeyMapping("key." + BBSMod.MOD_ID + "." + id, InputConstants.Type.KEYBOARD, BBSInput.toNativeKey(key), KEY_CATEGORY));
+        return KeyMappingHelper.registerKeyMapping(new KeyMapping("key." + BBSMod.MOD_ID + "." + id, InputConstants.Type.KEYSYM, BBSInput.toNativeKey(key), KEY_CATEGORY));
     }
 
     private KeyMapping createKeyMouse(String id, int button)

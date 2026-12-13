@@ -77,14 +77,14 @@ public class ActorEntityRenderer extends EntityRenderer<ActorEntity, ActorEntity
     {
         if (!entity.hasPose(Pose.SLEEPING))
         {
-            matrices.rotate(Axis.YP.rotationDegrees(-bodyYaw));
+            matrices.mulPose(Axis.YP.rotationDegrees(-bodyYaw));
         }
 
         if (entity.deathTime > 0)
         {
             float deathAngle = (entity.deathTime + tickDelta - 1F) / 20F * 1.6F;
 
-            matrices.rotate(Axis.ZP.rotationDegrees(Math.min(Mth.sqrt(deathAngle), 1F) * 90F));
+            matrices.mulPose(Axis.ZP.rotationDegrees(Math.min(Mth.sqrt(deathAngle), 1F) * 90F));
         }
     }
 

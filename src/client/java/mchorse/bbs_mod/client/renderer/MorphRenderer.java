@@ -56,7 +56,7 @@ public class MorphRenderer
         int overlay = LivingEntityRenderer.getOverlayCoords(state, 0F);
 
         stack.mulPose(view);
-        stack.rotate(Axis.YP.rotationDegrees(-state.bodyRot));
+        stack.mulPose(Axis.YP.rotationDegrees(-state.bodyRot));
 
         try (BBSRenderContext render = new BBSRenderContext(new Matrix4f(), new Matrix4f(), GpuFormat.RGBA8_UNORM, true))
         {
@@ -115,7 +115,7 @@ public class MorphRenderer
 
         return BBSScene.capture(state.x, state.y, state.z, (PoseStack stack) ->
         {
-            stack.rotate(Axis.YP.rotationDegrees(-entity.getRenderBodyYaw(transition)));
+            stack.mulPose(Axis.YP.rotationDegrees(-entity.getRenderBodyYaw(transition)));
             FormUtilsClient.render(form, new FormRenderingContext().set(FormRenderType.ENTITY, entity, stack, state.lightCoords, overlay, transition).camera(Minecraft.getInstance().gameRenderer.mainCamera()));
         });
     }

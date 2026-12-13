@@ -285,7 +285,7 @@ public class UIModelEditorRenderer extends UIModelRenderer implements GizmoViewp
             BBSModClient.getTextures().bindTexture(model.getTexture());
 
             this.applyConfigScale(stack);
-            stack.rotate(Axis.YP.rotation(MathUtils.PI));
+            stack.mulPose(Axis.YP.rotation(MathUtils.PI));
             this.drawModel(stack, BBSShaders::getModel, null);
             this.captureGizmo(stack);
             this.renderEquipmentPreview(stack);
@@ -368,7 +368,7 @@ public class UIModelEditorRenderer extends UIModelRenderer implements GizmoViewp
     {
         this.applyFirstPersonArmPlacement(stack, this.firstPersonMainHand.get());
         this.applyConfigScale(stack);
-        stack.rotate(Axis.YP.rotation(MathUtils.PI));
+        stack.mulPose(Axis.YP.rotation(MathUtils.PI));
     }
 
     private void applyFirstPersonArmPlacement(PoseStack stack, boolean mainHand)
@@ -376,11 +376,11 @@ public class UIModelEditorRenderer extends UIModelRenderer implements GizmoViewp
         float f = mainHand ? 1F : -1F;
 
         stack.translate(f * 0.64000005F, -0.6F, -0.72F);
-        stack.rotate(Axis.YP.rotationDegrees(f * 45F));
+        stack.mulPose(Axis.YP.rotationDegrees(f * 45F));
         stack.translate(f * -1F, 3.6F, 3.5F);
-        stack.rotate(Axis.ZP.rotationDegrees(f * 120F));
-        stack.rotate(Axis.XP.rotationDegrees(200F));
-        stack.rotate(Axis.YP.rotationDegrees(f * -135F));
+        stack.mulPose(Axis.ZP.rotationDegrees(f * 120F));
+        stack.mulPose(Axis.XP.rotationDegrees(200F));
+        stack.mulPose(Axis.YP.rotationDegrees(f * -135F));
         stack.translate(f * 5.6F, 0F, 0F);
     }
 
@@ -899,7 +899,7 @@ public class UIModelEditorRenderer extends UIModelRenderer implements GizmoViewp
         else
         {
             this.applyConfigScale(stack);
-            stack.rotate(Axis.YP.rotation(MathUtils.PI));
+            stack.mulPose(Axis.YP.rotation(MathUtils.PI));
         }
 
         return stack;
