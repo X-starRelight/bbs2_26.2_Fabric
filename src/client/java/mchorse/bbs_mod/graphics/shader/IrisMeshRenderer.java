@@ -4,24 +4,24 @@ import com.mojang.blaze3d.buffers.Std140Builder;
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.MeshData;
-import com.mojang.renderpearl.api.GpuFormat;
-import com.mojang.renderpearl.api.buffers.GpuBuffer;
-import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
-import com.mojang.renderpearl.api.buffers.TransientMemory;
-import com.mojang.renderpearl.api.commands.CommandEncoder;
-import com.mojang.renderpearl.api.pipeline.ColorTargetState;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
-import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-import com.mojang.renderpearl.api.textures.FilterMode;
-import com.mojang.renderpearl.api.vertex.VertexFormat;
-import com.mojang.renderpearl.api.vertex.VertexFormatElement;
+import com.mojang.blaze3d.GpuFormat;
+import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.blaze3d.buffers.GpuBufferSlice;
+import com.mojang.blaze3d.systems.TransientMemory;
+import com.mojang.blaze3d.systems.CommandEncoder;
+import com.mojang.blaze3d.pipeline.ColorTargetState;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.PrimitiveTopology;
+import com.mojang.blaze3d.textures.FilterMode;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
 import com.mojang.renderpearl.util.TextureViewAndSampler;
 import mchorse.bbs_mod.utils.iris.IrisUtils;
 import net.irisshaders.iris.pipeline.IrisPipelines;
 import net.irisshaders.iris.pipeline.programs.ShaderKey;
 import net.irisshaders.iris.vertices.IrisVertexFormats;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.DynamicGpuData;
+import net.minecraft.client.renderer.DynamicUniforms;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.fog.FogRenderer;
 import net.minecraft.resources.Identifier;
@@ -218,9 +218,9 @@ public final class IrisMeshRenderer
     {
         long alignment = RenderSystem.getDevice().getDeviceInfo().limits().minUniformOffsetAlignment();
         Vector4f tint = new Vector4f(value(mesh, "ColorModulator", 0, 1F), value(mesh, "ColorModulator", 1, 1F), value(mesh, "ColorModulator", 2, 1F), value(mesh, "ColorModulator", 3, 1F));
-        ByteBuffer dynamic = memory.allocateCpu(DynamicGpuData.TRANSFORM_UBO_SIZE, 16L).order(ByteOrder.nativeOrder());
+        ByteBuffer dynamic = memory.allocateCpu(DynamicUniforms.TRANSFORM_UBO_SIZE, 16L).order(ByteOrder.nativeOrder());
 
-        new DynamicGpuData.Transform(modelView, tint, new Vector3f(), new Matrix4f()).write(dynamic);
+        new DynamicUniforms.Transform(modelView, tint, new Vector3f(), new Matrix4f()).write(dynamic);
         dynamic.position(0);
 
         ByteBuffer projection = Std140Builder.intoBuffer(memory.allocateCpu(RenderSystem.PROJECTION_MATRIX_UBO_SIZE, 16L).order(ByteOrder.nativeOrder())).putMat4f(matrix(mesh, "ProjMat")).get();

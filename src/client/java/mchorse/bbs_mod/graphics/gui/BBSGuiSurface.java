@@ -3,7 +3,7 @@ package mchorse.bbs_mod.graphics.gui;
 import com.mojang.blaze3d.ProjectionType;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
+import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import mchorse.bbs_mod.client.BBSRendering;
 import mchorse.bbs_mod.graphics.BBSRenderTargets;
 import mchorse.bbs_mod.graphics.Framebuffer;

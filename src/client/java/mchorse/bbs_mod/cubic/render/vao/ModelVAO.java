@@ -1,8 +1,8 @@
 package mchorse.bbs_mod.cubic.render.vao;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.renderpearl.api.GpuFormat;
-import com.mojang.renderpearl.api.vertex.VertexFormat;
+import com.mojang.blaze3d.GpuFormat;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import mchorse.bbs_mod.graphics.BBSRenderContext;
 import mchorse.bbs_mod.graphics.shader.BBSGeometry;
 import mchorse.bbs_mod.graphics.shader.BBSShader;

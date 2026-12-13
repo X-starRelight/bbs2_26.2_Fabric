@@ -3,7 +3,7 @@ package mchorse.bbs_mod.cubic.render;
 import mchorse.bbs_mod.graphics.BBSRenderContext;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+import com.mojang.blaze3d.PrimitiveTopology;
 import mchorse.bbs_mod.BBSModClient;
 import mchorse.bbs_mod.cubic.data.model.Model;
 import mchorse.bbs_mod.cubic.data.model.ModelCube;

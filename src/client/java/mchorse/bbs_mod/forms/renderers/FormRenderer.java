@@ -22,7 +22,7 @@ import mchorse.bbs_mod.graphics.shader.BBSShader;
 import mchorse.bbs_mod.graphics.BBSRenderContext;
 import mchorse.bbs_mod.graphics.gui.BBSGuiRenderState;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.renderpearl.api.GpuFormat;
+import com.mojang.blaze3d.GpuFormat;
 import net.minecraft.world.InteractionHand;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;

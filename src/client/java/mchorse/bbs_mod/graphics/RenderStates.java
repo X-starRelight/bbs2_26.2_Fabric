@@ -1,6 +1,6 @@
 package mchorse.bbs_mod.graphics;
 
-import com.mojang.renderpearl.api.pipeline.CompareOp;
+import com.mojang.blaze3d.platform.CompareOp;
 
 public class RenderStates
 {

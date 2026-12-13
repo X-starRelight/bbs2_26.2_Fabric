@@ -1,7 +1,7 @@
 package mchorse.bbs_mod.graphics.texture;
 
-import com.mojang.renderpearl.backend.opengl.GlConst;
-import com.mojang.renderpearl.api.textures.AddressMode;
+import com.mojang.blaze3d.opengl.GlConst;
+import com.mojang.blaze3d.textures.AddressMode;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL13;
 

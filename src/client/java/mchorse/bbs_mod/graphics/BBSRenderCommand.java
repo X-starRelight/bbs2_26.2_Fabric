@@ -1,7 +1,7 @@
 package mchorse.bbs_mod.graphics;
 
-import com.mojang.renderpearl.api.commands.CommandEncoder;
-import com.mojang.renderpearl.api.textures.GpuTextureView;
+import com.mojang.blaze3d.systems.CommandEncoder;
+import com.mojang.blaze3d.textures.GpuTextureView;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import org.joml.Matrix4fc;
 

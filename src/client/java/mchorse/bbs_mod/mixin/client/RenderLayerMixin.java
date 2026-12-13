@@ -1,7 +1,7 @@
 package mchorse.bbs_mod.mixin.client;
 
-import com.mojang.renderpearl.api.commands.RenderPass;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.blaze3d.systems.RenderPass;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import mchorse.bbs_mod.graphics.BBSNativeDraw;
 import net.minecraft.client.renderer.StagedVertexBuffer;
 import net.minecraft.client.renderer.rendertype.PreparedRenderType;

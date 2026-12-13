@@ -2,7 +2,7 @@ package mchorse.bbs_mod.mixin.client;
 
 import com.google.common.collect.ImmutableMap;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import com.mojang.renderpearl.api.pipeline.ShaderType;
+import com.mojang.blaze3d.shaders.ShaderType;
 import mchorse.bbs_mod.client.CoreShaderOpacity;
 import net.minecraft.client.renderer.ShaderManager;
 import net.minecraft.resources.Identifier;

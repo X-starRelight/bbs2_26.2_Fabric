@@ -3,7 +3,7 @@ package mchorse.bbs_mod.utils.iris;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.renderpearl.api.commands.RenderPass;
+import com.mojang.blaze3d.systems.RenderPass;
 import mchorse.bbs_mod.client.BBSRendering;
 import mchorse.bbs_mod.client.BBSWorldRenderContext;
 import mchorse.bbs_mod.graphics.BBSRenderCommand;

@@ -1,7 +1,7 @@
 package mchorse.bbs_mod.graphics.texture;
 
-import com.mojang.renderpearl.backend.opengl.GlConst;
-import com.mojang.renderpearl.api.textures.FilterMode;
+import com.mojang.blaze3d.opengl.GlConst;
+import com.mojang.blaze3d.textures.FilterMode;
 
 public enum TextureFilter
 {

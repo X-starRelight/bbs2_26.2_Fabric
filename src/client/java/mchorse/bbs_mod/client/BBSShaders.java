@@ -1,8 +1,8 @@
 package mchorse.bbs_mod.client;
 
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.renderpearl.api.GpuFormat;
-import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+import com.mojang.blaze3d.GpuFormat;
+import com.mojang.blaze3d.PrimitiveTopology;
 import mchorse.bbs_mod.film.filters.ColorFilterType;
 import mchorse.bbs_mod.graphics.shader.BBSShader;
 import mchorse.bbs_mod.graphics.shader.BBSNativePicker;

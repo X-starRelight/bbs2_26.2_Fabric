@@ -1,7 +1,7 @@
 package mchorse.bbs_mod.ui.particles.utils;
 
 import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+import com.mojang.blaze3d.PrimitiveTopology;
 import mchorse.bbs_mod.BBSSettings;
 import mchorse.bbs_mod.graphics.line.LineBuilder;
 import mchorse.bbs_mod.graphics.line.SolidColorLineRenderer;

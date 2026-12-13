@@ -1,6 +1,6 @@
 package mchorse.bbs_mod.ui.dashboard.textures;
 
-import com.mojang.renderpearl.api.pipeline.BlendFunction;
+import com.mojang.blaze3d.pipeline.BlendFunction;
 import com.mojang.blaze3d.vertex.PoseStack;
 import mchorse.bbs_mod.BBSColors;
 import mchorse.bbs_mod.BBSModClient;

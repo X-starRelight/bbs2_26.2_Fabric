@@ -1,6 +1,6 @@
 package mchorse.bbs_mod.utils.iris;
 
-import com.mojang.renderpearl.api.commands.RenderPass;
+import com.mojang.blaze3d.systems.RenderPass;
 import mchorse.bbs_mod.graphics.BBSResumableRenderPass;
 import net.irisshaders.iris.mixinterface.CustomPass;
 import net.irisshaders.iris.mixinterface.RenderPassInterface;

@@ -1,6 +1,6 @@
 package mchorse.bbs_mod.particles;
 
-import com.mojang.renderpearl.api.pipeline.BlendFunction;
+import com.mojang.blaze3d.pipeline.BlendFunction;
 import mchorse.bbs_mod.graphics.BBSRenderContext;
 
 public enum ParticleMaterial

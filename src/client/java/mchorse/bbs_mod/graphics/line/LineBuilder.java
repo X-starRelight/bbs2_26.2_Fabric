@@ -1,7 +1,7 @@
 package mchorse.bbs_mod.graphics.line;
 
 import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+import com.mojang.blaze3d.PrimitiveTopology;
 import mchorse.bbs_mod.ui.framework.elements.utils.Batcher2D;
 import org.joml.Matrix4f;
 
