@@ -293,10 +293,13 @@ public final class BBSMesh implements BBSRenderCommand
                 }
             }
 
-            if (this.instance != null)
-            {
-                pass.setVertexBuffer(1, this.instance);
-            }
+            /*
+             * Always rebind slot 1, even without instances: the pass is shared by every mesh of a
+             * batch, so an instance buffer from a previous instanced mesh would stay bound. 26.2's
+             * cached vertex array path reads the pipeline's vertex binding for any non-null buffer
+             * of the pass, and a non-instanced pipeline has null there (a null slice clears slot 1).
+             */
+            pass.setVertexBuffer(1, this.instance);
 
             if (this.uniforms != null)
             {

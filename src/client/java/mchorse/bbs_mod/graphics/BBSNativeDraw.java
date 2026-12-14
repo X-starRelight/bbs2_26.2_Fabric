@@ -47,6 +47,7 @@ import org.joml.Vector4f;
 import org.joml.Vector4fc;
 
 import java.nio.ByteBuffer;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -322,11 +323,22 @@ public final class BBSNativeDraw implements BBSRenderCommand
 
         if (this.target >= 0)
         {
+            /* No vertex format means there is nothing to pick or draw. */
+            if (source.getVertexFormatBinding(0) == null)
+            {
+                return;
+            }
+
             picker = BBSNativePicker.get(source.getVertexFormatBinding(0), this.settings.boneIds());
 
             BBSShader.DrawState picking = new BBSShader.DrawState(source.getPrimitiveTopology(), this.state.cull() && source.isCull(), Optional.empty(), this.state.depth(), this.state.colorFormat(), this.state.colorMask());
 
-            pipeline = picker.pipeline(picking, List.of(source.getVertexFormatBindings()));
+            /*
+             * getVertexFormatBindings() is a fixed 16 slot array where unused buffers are null.
+             * List.of() spreads its argument into varargs and rejects null elements, so the list
+             * has to keep the nulls (and their indices) or the vertex bindings would shift.
+             */
+            pipeline = picker.pipeline(picking, Arrays.asList(source.getVertexFormatBindings()));
         }
         else
         {

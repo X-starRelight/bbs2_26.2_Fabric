@@ -470,7 +470,7 @@ public final class IrisMeshRenderer
     {
         private MeshPipeline(PipelineKey key, int index)
         {
-            super(Identifier.fromNamespaceAndPath("bbs", "pipeline/iris_mesh/" + index), RenderPipelines.ENTITY_TRANSLUCENT_CULL.getVertexShader(), RenderPipelines.ENTITY_TRANSLUCENT_CULL.getFragmentShader(), RenderPipelines.ENTITY_TRANSLUCENT_CULL.getShaderDefines(), RenderPipelines.ENTITY_TRANSLUCENT_CULL.getBindGroupLayouts(), new ColorTargetState[] {new ColorTargetState(key.state().blend(), key.state().colorFormat(), key.state().colorMask())}, key.state().depth().orElse(null), RenderPipelines.ENTITY_TRANSLUCENT_CULL.getPolygonMode(), key.state().cull(), key.instanceFormat() == null ? new VertexFormat[] {key.format()} : new VertexFormat[] {key.format(), key.instanceFormat()}, key.state().topology(), RenderPipelines.ENTITY_TRANSLUCENT_CULL.getSortKey());
+            super(Identifier.fromNamespaceAndPath("bbs", "pipeline/iris_mesh/" + index), RenderPipelines.ENTITY_TRANSLUCENT_CULL.getVertexShader(), RenderPipelines.ENTITY_TRANSLUCENT_CULL.getFragmentShader(), RenderPipelines.ENTITY_TRANSLUCENT_CULL.getShaderDefines(), RenderPipelines.ENTITY_TRANSLUCENT_CULL.getBindGroupLayouts(), new ColorTargetState[] {new ColorTargetState(key.state().blend(), key.state().colorFormat(), key.state().colorMask())}, key.state().depth().orElse(null), RenderPipelines.ENTITY_TRANSLUCENT_CULL.getPolygonMode(), key.state().cull(), vertexFormats(key), key.state().topology(), RenderPipelines.ENTITY_TRANSLUCENT_CULL.getSortKey());
 
             IrisPipelines.copyPipeline(RenderPipelines.ENTITY_TRANSLUCENT_CULL, this);
 
@@ -478,6 +478,24 @@ public final class IrisMeshRenderer
             {
                 IrisPipelines.assignPipeline(this, ShaderKey.ENTITIES_EYES_TRANS);
             }
+        }
+
+        /*
+         * The pipeline constructor copies the full 16 slot vertex format array, so unused
+         * buffers must be padded with nulls instead of a compact one or two element array.
+         */
+        private static VertexFormat[] vertexFormats(PipelineKey key)
+        {
+            VertexFormat[] formats = new VertexFormat[16];
+
+            formats[0] = key.format();
+
+            if (key.instanceFormat() != null)
+            {
+                formats[1] = key.instanceFormat();
+            }
+
+            return formats;
         }
     }
 }

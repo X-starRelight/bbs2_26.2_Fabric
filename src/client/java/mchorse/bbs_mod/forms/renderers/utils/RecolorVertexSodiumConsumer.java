@@ -22,13 +22,13 @@ public class RecolorVertexSodiumConsumer extends RecolorVertexConsumer implement
     }
 
     @Override
-    public boolean sodium$canUseIntrinsics()
+    public boolean canUseIntrinsics()
     {
         return this.writer != null;
     }
 
     @Override
-    public void sodium$push(MemoryStack memoryStack, long source, int count, VertexFormat format)
+    public void push(MemoryStack memoryStack, long source, int count, VertexFormat format)
     {
         if (this.writer == null)
         {
@@ -73,8 +73,24 @@ public class RecolorVertexSodiumConsumer extends RecolorVertexConsumer implement
                 this.multiplyChannel(address + 3, this.color.a);
             }
 
-            this.writer.sodium$push(temporary, copy, count, format);
+            VertexBufferWriter.copyInto(this.writer, temporary, copy, count, format);
         }
+    }
+
+    /*
+     * Sodium 0.9.4 renamed the interface methods to a sodium$ prefix. Declaring both names lets
+     * one build satisfy 0.9.2 and 0.9.4 without a version-specific jar: whichever name the
+     * installed Sodium's interface declares abstract is implemented, and the other is unused.
+     * Do not remove either pair when bumping Sodium.
+     */
+    public void sodium$push(MemoryStack memoryStack, long source, int count, VertexFormat format)
+    {
+        this.push(memoryStack, source, count, format);
+    }
+
+    public boolean sodium$canUseIntrinsics()
+    {
+        return this.canUseIntrinsics();
     }
 
     private void multiplyChannel(long address, float factor)
