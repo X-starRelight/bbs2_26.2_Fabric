@@ -2,10 +2,11 @@
     "schemaVersion": 1,
     "id": "bbs",
     "version": "${version}",
-    "name": "BBS mod",
-    "description": "Animation studio (BBS FS fork)",
+    "name": "BBS_2_26.2_Fabric",
+    "description": "BBS 2 animation studio ported to Minecraft 26.2 Fabric",
     "authors": [
-        "McHorse"
+        "McHorse",
+        "X-starRelight (26.2 Fabric Version Porter)"
     ],
     "contributors": [
         "Wemppy (creator of BBS FS)",
@@ -30,7 +31,9 @@
         "Diobede (Vietnamese translations)"
     ],
     "contact": {
-        "homepage": "https://www.patreon.com/McHorse"
+        "homepage": "https://github.com/X-starRelight/bbs2_26.2_Fabric",
+        "sources": "https://github.com/X-starRelight/bbs2_26.2_Fabric",
+        "issues": "https://github.com/X-starRelight/bbs2_26.2_Fabric/issues"
     },
     "license": "MIT",
     "icon": "assets/bbs/icon.png",
