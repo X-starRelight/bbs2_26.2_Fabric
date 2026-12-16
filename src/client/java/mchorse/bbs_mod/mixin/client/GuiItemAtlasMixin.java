@@ -34,6 +34,13 @@ public abstract class GuiItemAtlasMixin
     @WrapOperation(method = "drawToSlot", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/item/ItemStackRenderState;submit(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;III)V"))
     private void bbs$capture(ItemStackRenderState item, PoseStack pose, SubmitNodeCollector collector, int light, int overlay, int outline, Operation<Void> original, @Local(argsOnly = true, ordinal = 0) int slotX, @Local(argsOnly = true, ordinal = 1) int slotY)
     {
+        if (!BBSRendering.isFrameCustom())
+        {
+            original.call(item, pose, collector, light, overlay, outline);
+
+            return;
+        }
+
         List<BBSRenderCommand> commands;
 
         try (BBSRenderContext context = new BBSRenderContext(this.projection.getMatrix(new Matrix4f()), RenderSystem.getModelViewStack(), this.textureView.texture().getFormat(), true))

@@ -203,6 +203,16 @@ public class BBSRendering
         return frameCustom && BBSHudRendering.isExtracting();
     }
 
+    /**
+     * Whether this frame is being rendered at a custom size (video export, recording, film
+     * preview). BBS only takes over the GUI extraction and rendering in such frames, normal
+     * gameplay keeps using the vanilla GUI path.
+     */
+    public static boolean isFrameCustom()
+    {
+        return frameCustom;
+    }
+
     public static int getFrameWidth()
     {
         return frameWidth;

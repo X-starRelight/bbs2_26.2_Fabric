@@ -30,6 +30,13 @@ public abstract class BBSPictureInPictureMixin
     @WrapOperation(method = "prepare", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/render/pip/PictureInPictureRenderer;renderToTexture(Lnet/minecraft/client/renderer/state/gui/pip/PictureInPictureRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;)V"))
     private void bbs$capture(PictureInPictureRenderer<?> renderer, PictureInPictureRenderState state, PoseStack pose, SubmitNodeCollector collector, Operation<Void> original)
     {
+        if (!BBSRendering.isFrameCustom())
+        {
+            original.call(renderer, state, pose, collector);
+
+            return;
+        }
+
         List<BBSRenderCommand> commands;
 
         try (BBSRenderContext context = new BBSRenderContext(this.projection.getMatrix(new Matrix4f()), RenderSystem.getModelViewStack(), this.textureView.texture().getFormat(), true))

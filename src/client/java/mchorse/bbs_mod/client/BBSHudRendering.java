@@ -66,7 +66,7 @@ public final class BBSHudRendering
         BBSModClient.renderHud(graphics, delta);
     }
 
-    private static boolean isPlayingCamera()
+    public static boolean isPlayingCamera()
     {
         return BBSModClient.getCameraController().getCurrent() instanceof PlayCameraController;
     }
@@ -87,8 +87,16 @@ public final class BBSHudRendering
         }
     }
 
+    /**
+     * Renders the extracted GUI into the current target; a no-op outside custom frames.
+     */
     public static void render()
     {
+        if (!BBSRendering.isFrameCustom())
+        {
+            return;
+        }
+
         Minecraft mc = Minecraft.getInstance();
         GameRenderer game = mc.gameRenderer;
         GameRendererAccessor accessor = (GameRendererAccessor) game;
